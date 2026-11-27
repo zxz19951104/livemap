@@ -165,3 +165,12 @@ LLM_PROVIDER=volc
 2. 跑 `ls /Users/bytedance/xunzhi/livemap/maps/` 看现有地图
 3. 跑 `curl -s http://localhost:5005/api/list | head` 看服务是否还活着
 4. 如果服务挂了：`cd generator && nohup python3 server.py > /tmp/livemap_server.log 2>&1 &`
+
+---
+
+## 🎀 2026-11 · 奶油贴纸风换肤（cute theme）
+
+- 地图皮肤源文件：`generator/cute_theme.css` → `python3 tools/apply_cute.py` 幂等注入 template.html + 全部 maps（`<!-- LM-CUTE-THEME -->` 标记块，在 `</body>` 前）。每张图主色取自 `.eyebrow` 的 color，写成 `--lm-accent`。改皮肤只改这个 css 再重跑脚本。
+- 首页皮肤源文件：`generator/cute_hub.css` → `python3 tools/apply_cute_hub.py`。卡片封面用 `assets/postcards/thumb/<name>.jpg`（新图要补缩略图：`sips -s format jpeg -Z 900`），缺图回退 Wikipedia。
+- 默认底图：CARTO Voyager 已要求 API key（出「API KEY REQUIRED」水印），换成 OSM 标准瓦片 + CSS 柔化滤镜。
+- 标签/胶囊尺寸刻意与旧版一致，防重叠逻辑未动；审计 32 图 重叠0 超界0 错误0。

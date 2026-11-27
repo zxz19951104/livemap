@@ -499,9 +499,9 @@ const ORIG_CURRENCY = META.currency || 'USD';
 // ============ INIT LEAFLET ============
 const map = L.map('map', { center: META.map_center, zoom: META.map_zoom || 10, scrollWheelZoom: true });
 const TILES = {
-  voyager: L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-    attribution: '© <a href="https://openstreetmap.org/">OSM</a> · © <a href="https://carto.com/">CARTO</a>',
-    subdomains: 'abcd', maxZoom: 19,
+  voyager: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 贡献者',
+    maxZoom: 19,
   }),
   topo: L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
     attribution: '© <a href="https://opentopomap.org/">OpenTopoMap</a> (CC-BY-SA) · © OSM',
@@ -1463,5 +1463,349 @@ window.downloadPoster=function(btn){
 </script>
 <script src="../assets/lm_checkin.js" defer></script>
 <script src="../assets/lm_editor.js" defer></script>
+<!-- LM-CUTE-THEME -->
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=ZCOOL+KuaiLe&display=swap">
+<style id="lm-cute-theme">
+:root { --lm-accent: #3a6a32; }
+/* ============================================================
+   LiveMap · 奶油贴纸风主题层（cute theme）
+   由 tools/apply_cute.py 注入到 template.html + maps/*.html 的 </body> 前。
+   只改皮肤（颜色/描边/圆角/阴影/字体/动效），不改布局逻辑。
+   每张图的主色由注入脚本写入 --lm-accent。
+   ============================================================ */
+:root {
+  --ink: #5a4032;            /* 描边 & 正文：可可棕 */
+  --ink-soft: #8a6f5e;
+  --cream: #fff7ea;
+  --paper: #fffdf8;
+  --butter: #ffd86b;
+  --peach: #ffb9a3;
+  --pink: #ff9eb5;
+  --mint: #a6e3c3;
+  --sky: #a9d8f5;
+  --lav: #cfbdf6;
+  --accent: var(--lm-accent, #c2542e);
+  --tint: color-mix(in srgb, var(--accent) 12%, #fff);
+  --tint-2: color-mix(in srgb, var(--accent) 22%, #fff);
+  --line: 2.5px solid var(--ink);
+  --pop: 0 4px 0 var(--ink);
+  --pop-sm: 0 3px 0 var(--ink);
+  --float: 0 7px 0 color-mix(in srgb, var(--ink) 16%, transparent);
+  --round: "Baloo 2", "Yuanti SC", "YouYuan", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --display: "ZCOOL KuaiLe", "Baloo 2", "Yuanti SC", "YouYuan", "PingFang SC", sans-serif;
+}
+
+body {
+  font-family: var(--round);
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 2px 2px, color-mix(in srgb, var(--accent) 20%, transparent) 1.6px, transparent 2px) 0 0 / 24px 24px,
+    color-mix(in srgb, var(--accent) 7%, var(--cream));
+  background-attachment: fixed;
+}
+button, input, textarea { font-family: inherit; }
+.app { padding-top: 46px; }   /* 给顶部悬浮的「首页 / 打卡进度」让位，不再压住头图 */
+::selection { background: var(--butter); color: var(--ink); }
+
+/* ---------- 头图：一张大贴纸 ---------- */
+header {
+  background: var(--paper);
+  border: var(--line); border-radius: 28px;
+  box-shadow: var(--float);
+  padding-top: 26px; padding-bottom: 22px;
+}
+header::after {            /* 内圈缝线 */
+  content: ""; position: absolute; inset: 7px; border-radius: 20px; z-index: 1;
+  border: 2px dashed color-mix(in srgb, var(--accent) 38%, transparent); pointer-events: none;
+}
+header::before { opacity: 0.16; font-size: 150px; right: 8px; top: -18px; animation: lm-bob 5s ease-in-out infinite; }
+header.has-hero .hero-bg::after {
+  background: linear-gradient(180deg, rgba(255,253,248,0.80) 0%, rgba(255,253,248,0.62) 50%, rgba(255,253,248,0.84) 100%);
+}
+.eyebrow {
+  display: inline-block; position: relative; z-index: 2;
+  background: var(--butter); color: var(--ink); opacity: 1;
+  border: 2px solid var(--ink); border-radius: 999px; box-shadow: 0 2px 0 var(--ink);
+  padding: 3px 14px; font-weight: 800; letter-spacing: 3px; margin-bottom: 10px;
+  transform: rotate(-1.5deg);
+}
+header h1 {
+  position: relative; z-index: 2;
+  font-family: var(--display); font-weight: 400; letter-spacing: 2px;
+  background: none; -webkit-text-fill-color: var(--ink); color: var(--ink);
+  text-shadow: 2px 2px 0 #fff, 4px 4px 0 color-mix(in srgb, var(--accent) 30%, transparent);
+}
+header .sub { position: relative; z-index: 2; color: var(--ink-soft); opacity: 1; font-weight: 600; }
+
+/* ---------- Day 标签：可按的糖豆 ---------- */
+.day-tabs { gap: 10px; padding-bottom: 6px; }
+.tab {
+  background: var(--paper); border: var(--line); border-radius: 999px;
+  box-shadow: var(--pop-sm); font-weight: 800; backdrop-filter: none;
+  transition: transform 0.18s cubic-bezier(.34,1.56,.64,1), box-shadow 0.18s ease, background 0.18s ease;
+}
+.tab .dot { width: 10px; height: 10px; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--ink); margin: 0 2px; }
+.tab:hover { background: #fff; transform: translateY(-2px) rotate(-1.5deg); box-shadow: 0 5px 0 var(--ink); }
+.tab:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.tab.active, .tab.all.active {
+  background: var(--accent); color: #fff !important; border-color: var(--ink);
+  box-shadow: 0 1px 0 var(--ink); transform: translateY(2px);
+}
+.tab.all { background: var(--butter); color: var(--ink); border-color: var(--ink); }
+.tab.all.active { background: var(--ink); }
+.tab.active .dot { background: #fff; }
+
+/* ---------- 地图卡 ---------- */
+.map-wrap {
+  background: var(--paper); border: var(--line); border-radius: 28px; box-shadow: var(--float);
+}
+#map { border-radius: 18px; border: 2px solid var(--ink); background: #f6efe2; box-shadow: none; }
+.leaflet-tile-pane { filter: saturate(0.82) sepia(0.14) brightness(1.04) contrast(0.96); }
+.map-wrap.topo .leaflet-tile-pane { filter: sepia(0.15) saturate(1.05) contrast(0.95); }
+.map-wrap.satellite .leaflet-tile-pane { filter: none; }
+.leaflet-container { font-family: var(--round); }
+
+.style-switcher {
+  background: var(--paper); border: 2px solid var(--ink); border-radius: 999px;
+  box-shadow: var(--pop-sm); padding: 3px; backdrop-filter: none;
+}
+.style-btn { border-radius: 999px; font-weight: 800; color: var(--ink); }
+.style-btn:hover { background: var(--tint-2); }
+.style-btn.active { background: var(--accent); color: #fff; }
+
+.leaflet-bar { border: 2px solid var(--ink) !important; border-radius: 14px !important; box-shadow: var(--pop-sm) !important; overflow: hidden; }
+.leaflet-control-zoom a { background: var(--paper) !important; color: var(--ink) !important; border-color: var(--ink) !important; font-weight: 800; }
+.leaflet-control-zoom a:hover { background: var(--butter) !important; }
+.leaflet-control-attribution { background: rgba(255,253,248,0.9) !important; color: var(--ink-soft) !important; border-radius: 10px 0 0 0; }
+.leaflet-control-attribution a { color: var(--ink) !important; }
+
+/* 图钉：白边 + 棕描边 + 落地小影子 */
+.poi-pin {
+  border: 2.5px solid #fff;
+  box-shadow: 0 0 0 2px var(--ink), 0 5px 0 1px rgba(90,64,50,0.28);
+  transition: transform 0.22s cubic-bezier(.34,1.56,.64,1);
+}
+.poi-pin:hover { transform: scale(1.22) rotate(-6deg); filter: none; }
+.poi-pin.active { transform: scale(1.36); filter: none; box-shadow: 0 0 0 2px var(--ink), 0 0 0 6px var(--butter), 0 0 0 8px var(--ink); }
+.poi-num { background: var(--butter); color: var(--ink); border: 1.5px solid var(--ink); }
+.poi-label-overlay { background: var(--paper); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 10px; box-shadow: 0 2px 0 var(--ink); }
+
+/* 景点名标签（尺寸与原版一致，保证防重叠逻辑不受影响） */
+.leaflet-tooltip.poi-tip {
+  background: var(--paper); border: 1.5px solid var(--ink); border-radius: 11px;
+  box-shadow: 0 2px 0 var(--ink); padding: 3px 8px; color: var(--ink);
+}
+.poi-tip-name { color: var(--ink); font-weight: 800; }
+.poi-tip-feat { color: var(--ink-soft); }
+/* 车程胶囊：奶黄小标签 */
+.seg-label {
+  background: var(--butter); color: var(--ink); font-weight: 800;
+  border: 1.5px solid var(--ink); padding: 0 7px; box-shadow: 0 2px 0 rgba(90,64,50,0.55);
+}
+/* 总览日签 */
+.day-flag { background: var(--paper); border-color: var(--ink); box-shadow: var(--pop-sm); backdrop-filter: none;
+  transition: transform 0.2s cubic-bezier(.34,1.56,.64,1), box-shadow 0.2s ease; }
+.day-flag:hover { transform: scale(1.07) rotate(-2deg); box-shadow: 0 5px 0 var(--ink); }
+.day-flag-num { box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.75); }
+.day-flag-text { color: var(--ink); font-weight: 800; }
+.map-gesture-hint { background: var(--ink); border-radius: 999px; }
+@media (max-width: 768px) {
+  .leaflet-tooltip.poi-tip { padding: 2px 6px; }
+  .seg-label { padding: 0 5px; }
+}
+
+/* 图例：一排小糖片 */
+.legend { background: transparent; backdrop-filter: none; padding: 12px 4px 2px; gap: 8px; }
+.legend-item { background: var(--tint); border: 1.5px solid var(--ink); border-radius: 999px; padding: 3px 10px 3px 4px; color: var(--ink); font-weight: 700; }
+.legend-dot { width: 18px; height: 18px; font-size: 10px; box-shadow: 0 0 0 1.5px var(--ink); }
+
+/* ---------- 右侧信息面板 ---------- */
+.info-panel {
+  background: var(--paper); border: var(--line); border-radius: 28px; box-shadow: var(--float);
+  scrollbar-width: thin; scrollbar-color: var(--tint-2) transparent;
+}
+.info-panel::-webkit-scrollbar { width: 8px; }
+.info-panel::-webkit-scrollbar-thumb { background: var(--tint-2); border-radius: 8px; border: 2px solid var(--paper); }
+.day-header { border-bottom: 2px dashed color-mix(in srgb, var(--ink) 25%, transparent); }
+.day-badge { border-radius: 999px; border: 2px solid var(--ink); box-shadow: 0 2px 0 var(--ink); padding: 3px 12px; font-weight: 800; }
+.day-title { font-family: var(--display); font-weight: 400; font-size: 22px; color: var(--ink); letter-spacing: 1px; }
+.day-where { color: var(--ink-soft); font-weight: 600; }
+
+.day-route-list li {
+  background: #fff; border: 2px solid var(--ink); border-left: 2px solid var(--ink);
+  border-radius: 16px; box-shadow: 0 3px 0 color-mix(in srgb, var(--ink) 20%, transparent);
+  transition: transform 0.18s cubic-bezier(.34,1.56,.64,1), box-shadow 0.18s ease, background 0.18s ease;
+}
+.day-route-list li:hover { background: var(--tint); border-left-color: var(--ink); transform: translateY(-2px) rotate(-0.4deg); box-shadow: 0 5px 0 var(--ink); }
+.day-route-list li:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--ink); }
+.route-num { width: 24px; height: 24px; background: var(--butter); color: var(--ink); border: 1.5px solid var(--ink); font-weight: 800; }
+.route-name { color: var(--ink); font-weight: 800; }
+.route-time { color: var(--ink-soft); }
+.day-route-distance { opacity: 1; color: var(--ink-soft); font-weight: 600; }
+.day-route-distance::before { content: "🐾"; opacity: 0.75; font-size: 10px; }
+
+.day-tips { background: var(--tint); border: 2px dashed color-mix(in srgb, var(--accent) 45%, transparent); border-left: 2px dashed color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 16px; color: var(--ink); }
+.tip-section { border-bottom: 2px dotted color-mix(in srgb, var(--ink) 22%, transparent); }
+.tip-section-head { font-family: var(--display); font-weight: 400; font-size: 18px; color: var(--ink); }
+.tip-section-head .tip-emoji { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; font-size: 18px;
+  background: #fff; border: 2px solid var(--ink); border-radius: 12px; box-shadow: 0 2px 0 var(--ink); transform: rotate(-4deg); }
+.tip-body { color: var(--ink); padding-left: 4px; }
+.hl-day { background: var(--accent) !important; border: 1.5px solid var(--ink); border-radius: 999px !important; padding: 0 8px !important; }
+.hl-quote { background: linear-gradient(180deg, transparent 52%, var(--butter) 52%); border-radius: 3px; }
+.hl-price { background: linear-gradient(180deg, transparent 52%, var(--peach) 52%); color: #b5482a; border-radius: 3px; }
+.hl-time { background: linear-gradient(180deg, transparent 52%, var(--sky) 52%); color: #2d5f8a; border-radius: 3px; }
+.hl-num { color: var(--accent); font-weight: 800; }
+
+.stats-bar { background: transparent; border: none; padding: 0; gap: 8px; justify-content: stretch; }
+.stat { flex: 1; background: #fff; border: 2px solid var(--ink); border-radius: 16px; padding: 10px 4px; box-shadow: 0 3px 0 var(--ink); }
+.stat:nth-child(4n+1) { background: #fff3c9; } .stat:nth-child(4n+2) { background: #ffe3da; }
+.stat:nth-child(4n+3) { background: #dcf5e7; } .stat:nth-child(4n+4) { background: #dceffb; }
+.stat-num { color: var(--ink); font-family: var(--round); }
+.stat-label { color: var(--ink-soft); }
+
+.hotel-card, .pretrip-card, .planb-card {
+  border: 2px solid var(--ink); border-left: 2px solid var(--ink); border-radius: 18px;
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--ink) 20%, transparent);
+}
+.hotel-card { background: #fff8dc; }
+.pretrip-card { background: #e4f3fc; }
+.planb-card { background: #ebe4fb; color: var(--ink); }
+.hotel-card-title { color: var(--ink); font-size: 12px; font-weight: 800; }
+.pretrip-title { color: var(--ink); font-size: 12px; font-weight: 800; }
+.hotel-name-cn { color: var(--ink); font-weight: 800; }
+.hotel-btn { border: 1.5px solid var(--ink); border-radius: 999px; font-weight: 800; background: #fff; box-shadow: 0 2px 0 var(--ink); }
+.hotel-btn:hover { transform: translateY(-1px); }
+.hotel-btn.gmaps { background: var(--sky); color: var(--ink); } .hotel-btn.gmaps:hover { background: #bfe3f9; }
+.hotel-btn.booking { background: var(--lav); color: var(--ink); } .hotel-btn.booking:hover { background: #ddd0fa; }
+.hotel-btn.official { background: var(--butter); color: var(--ink); } .hotel-btn.official:hover { background: #ffe38f; }
+.hotel-empty { background: var(--tint); border: 2px dashed color-mix(in srgb, var(--ink) 30%, transparent); border-radius: 14px; font-style: normal; }
+
+/* 大按钮：一按会陷下去 */
+.gpx-export, .open-gmaps-btn, .lm-checkbtn {
+  border: var(--line) !important; border-radius: 18px !important; box-shadow: var(--pop);
+  color: var(--ink) !important; font-weight: 800; font-size: 14px; padding: 12px;
+  transition: transform 0.16s cubic-bezier(.34,1.56,.64,1), box-shadow 0.16s ease;
+}
+.gpx-export { background: var(--mint); }
+.open-gmaps-btn { background: var(--sky); }
+.lm-checkbtn { background: #fff !important; }
+.lm-checkbtn.done { background: var(--mint) !important; }
+.gpx-export:hover, .open-gmaps-btn:hover, .lm-checkbtn:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--ink); }
+.gpx-export:active, .open-gmaps-btn:active, .lm-checkbtn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+
+/* ---------- POI 详情 ---------- */
+.poi-detail .back-btn, .nav-arrow {
+  background: #fff; color: var(--ink); border: 2px solid var(--ink); border-radius: 999px; box-shadow: 0 2px 0 var(--ink); font-weight: 800;
+}
+.nav-arrow { border-radius: 50%; width: 30px; height: 30px; }
+.poi-detail .back-btn:hover, .nav-arrow:hover { background: var(--butter); }
+.nav-counter { color: var(--ink-soft); font-weight: 800; }
+.poi-hero { border: var(--line); border-radius: 20px; box-shadow: 0 4px 0 color-mix(in srgb, var(--ink) 22%, transparent); background: var(--tint-2); }
+.poi-hero.grid-mode { gap: 3px; background: var(--ink); }
+.poi-hero-cell { border-radius: 0; background: var(--tint); }
+.poi-detail h3 { font-family: var(--display); font-weight: 400; font-size: 23px; color: var(--ink); letter-spacing: 1px; }
+.poi-detail .en { color: var(--ink-soft); }
+.meta-chip { background: #fff; border: 1.5px solid var(--ink); border-radius: 999px; color: var(--ink); font-weight: 700; }
+.meta-chip.day { background: var(--butter); color: var(--ink); border-color: var(--ink); }
+.meta-chip.time { background: #dcf5e7; color: var(--ink); border-color: var(--ink); }
+.tag-chip { border-radius: 999px; border: 1.5px solid var(--ink); padding: 2px 10px; font-weight: 800; }
+.info-cell { background: #fff; border: 2px solid var(--ink); border-radius: 14px; }
+.info-row > .info-cell:nth-child(1) { background: #fff3c9; }
+.info-row > .info-cell:nth-child(2) { background: #dceffb; }
+.info-row > .info-cell:nth-child(3) { background: #dcf5e7; }
+.info-label { color: var(--ink-soft); }
+.info-value { color: var(--ink); font-weight: 800; }
+.guide-links a { border: 2px solid var(--ink); border-radius: 14px; box-shadow: 0 3px 0 var(--ink); font-weight: 800; color: var(--ink) !important;
+  transition: transform 0.16s cubic-bezier(.34,1.56,.64,1), box-shadow 0.16s ease; }
+.guide-links a:hover { transform: translateY(-2px); box-shadow: 0 5px 0 var(--ink); }
+.guide-links a:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.guide-links a.g-xhs { background: #ffd9d2; } .guide-links a.g-ggl { background: #dceffb; } .guide-links a.g-baidu { background: #e6defb; }
+.poi-detail .desc { background: var(--tint); border: 2px dashed color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 16px; color: var(--ink); }
+.detail-section { background: #fff; border: 2px solid var(--ink); border-radius: 18px; box-shadow: 0 3px 0 color-mix(in srgb, var(--ink) 18%, transparent); }
+.detail-section.avoid-section { background: #ffe9e4; border-left: 2px solid var(--ink); }
+.detail-section-title { font-size: 12.5px; font-weight: 800; color: var(--ink) !important; }
+.detail-section li { color: var(--ink); border-left: 3px solid var(--tint-2); border-radius: 2px; }
+.spot-card { background: var(--tint); border: 1.5px solid color-mix(in srgb, var(--ink) 35%, transparent); border-left: 1.5px solid color-mix(in srgb, var(--ink) 35%, transparent); border-radius: 12px; }
+.spot-card:hover { background: #fff; transform: translateY(-1px); }
+.spot-more { background: var(--butter); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 999px; font-weight: 800; }
+.spot-more:hover { background: #ffe38f; }
+.food-link { border-left: none; border-radius: 12px; color: var(--ink); }
+.food-link:hover { background: var(--tint); border-left: none; }
+
+footer { color: var(--ink-soft); font-weight: 700; }
+footer::before { content: "🐾 · 🐾 · 🐾"; display: block; opacity: 0.45; letter-spacing: 6px; margin-bottom: 8px; font-size: 12px; }
+
+/* ---------- 悬浮件：返回 / 打卡进度 / 我的点 / 海报 ---------- */
+#livemapBackBtn {
+  background: var(--paper) !important; color: var(--ink) !important; border: 2px solid var(--ink) !important;
+  box-shadow: var(--pop-sm) !important; backdrop-filter: none !important; font-weight: 800 !important;
+}
+.lm-progress { background: var(--paper) !important; color: var(--ink) !important; border: 2px solid var(--ink); box-shadow: var(--pop-sm) !important; backdrop-filter: none !important; }
+.lm-progress .bar { height: 10px !important; border-radius: 999px !important; background: #fff !important; border: 1.5px solid var(--ink); }
+.lm-progress .bar i { background: repeating-linear-gradient(45deg, var(--mint) 0 6px, #c6efd9 6px 12px) !important; }
+#posterFab, .lm-addbtn {
+  border: var(--line) !important; border-radius: 999px !important; box-shadow: var(--pop) !important;
+  color: var(--ink) !important; font-weight: 800 !important;
+  transition: transform 0.18s cubic-bezier(.34,1.56,.64,1), box-shadow 0.18s ease !important;
+}
+#posterFab { background: var(--butter) !important; }
+.lm-addbtn { background: var(--lav) !important; }
+.lm-addbtn.active { background: var(--peach) !important; }
+#posterFab:hover, .lm-addbtn:hover { transform: translateY(-3px) rotate(-2deg) !important; box-shadow: 0 7px 0 var(--ink) !important; }
+#posterFab:active, .lm-addbtn:active { transform: translateY(3px) !important; box-shadow: 0 1px 0 var(--ink) !important; }
+.poi-pin.lm-visited::after { background: var(--mint) !important; color: var(--ink) !important; border: 1.5px solid var(--ink) !important; box-shadow: none !important; }
+.lm-card { border: var(--line); border-radius: 24px !important; box-shadow: 0 7px 0 var(--ink) !important; background: var(--paper) !important; }
+.lm-card h4 { color: var(--ink) !important; font-family: var(--display); font-weight: 400; font-size: 20px !important; }
+.lm-card input, .lm-card textarea { border: 2px solid var(--ink) !important; border-radius: 12px !important; background: #fff; color: var(--ink); }
+.lm-card button { border: 2px solid var(--ink) !important; border-radius: 12px !important; box-shadow: 0 2px 0 var(--ink); }
+.lm-hint { background: var(--ink) !important; border-radius: 999px !important; }
+.pm-btn { border: var(--line) !important; border-radius: 999px !important; box-shadow: var(--pop) !important; }
+.pm-dl { background: var(--butter) !important; color: var(--ink) !important; }
+.pm-close { background: var(--paper) !important; color: var(--ink) !important; }
+.pm-stagewrap { border: 3px solid #fff; border-radius: 22px !important; }
+
+/* ---------- 小动效 ---------- */
+@keyframes lm-bob { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-7px) rotate(4deg); } }
+@keyframes lm-pop { 0% { transform: scale(0.6); opacity: 0; } 70% { transform: scale(1.06); } 100% { transform: scale(1); opacity: 1; } }
+#dayOverview > *, .poi-detail.show > * { animation: lm-pop 0.34s cubic-bezier(.34,1.56,.64,1) both; }
+#dayOverview > *:nth-child(2), .poi-detail.show > *:nth-child(2) { animation-delay: 0.04s; }
+#dayOverview > *:nth-child(3), .poi-detail.show > *:nth-child(3) { animation-delay: 0.08s; }
+#dayOverview > *:nth-child(n+4), .poi-detail.show > *:nth-child(n+4) { animation-delay: 0.12s; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+@media (max-width: 768px) {
+  header, .map-wrap, .info-panel { border-radius: 22px; }
+  header::after { inset: 5px; border-radius: 16px; }
+  #map { border-radius: 14px; }
+  .app { padding-top: 48px; }
+  .day-tabs { padding: 2px 2px 8px; }
+  .day-title { font-size: 19px; }
+  .poi-detail h3 { font-size: 20px; }
+  .stat { padding: 8px 2px; border-radius: 13px; }
+  .legend { padding: 10px 0 0; }
+}
+
+/* ---------- 复核后补丁 ---------- */
+/* 标签文字统一可可棕（保证对比度），小圆点仍保留每天的专属色 */
+.tab { -webkit-text-fill-color: var(--ink); }
+.tab.active, .tab.all.active { -webkit-text-fill-color: #fff; }
+/* 单日视图里的「返回全部 N 天行程」（原为内联样式） */
+#dayOverview .back-btn {
+  background: #fff !important; color: var(--ink) !important; border: 2px solid var(--ink) !important;
+  border-radius: 999px !important; box-shadow: 0 2px 0 var(--ink); font-weight: 800 !important; padding: 6px 14px !important;
+}
+#dayOverview .back-btn:hover { background: var(--butter) !important; }
+/* 手机端：首页按钮靠左、打卡进度靠右，互不遮挡 */
+@media (max-width: 768px) {
+  #livemapBackBtn { top: 8px !important; left: 8px !important; padding: 5px 11px !important; font-size: 12px !important; }
+  .lm-progress { top: 8px !important; left: auto !important; right: 8px !important; transform: none !important;
+    padding: 5px 11px !important; font-size: 12px !important; white-space: nowrap; }
+  .lm-progress .bar { width: 64px !important; }
+}
+/* Day 徽章：白字 + 棕描边，在任何当天专属色上都读得清 */
+.day-badge { color: #fff !important; -webkit-text-stroke: 2.5px var(--ink); paint-order: stroke fill; font-size: 12px; letter-spacing: 1.5px; }
+</style>
+<!-- /LM-CUTE-THEME -->
 </body>
 </html>

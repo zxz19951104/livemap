@@ -25,6 +25,14 @@
     box-shadow: 0 4px 16px rgba(60, 40, 20, 0.1);
   }
   header::before { content: "🎢"; position: absolute; font-size: 180px; opacity: 0.08; right: -20px; top: -30px; }
+  /* 风景图底层背景（目的地实景） */
+  .hero-bg { position: absolute; inset: 0; z-index: 0; background-size: cover; background-position: center; opacity: 0; transition: opacity 0.8s ease; }
+  header.has-hero .hero-bg { opacity: 1; }
+  header.has-hero .hero-bg::after { content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(255,255,255,0.58) 0%, rgba(255,255,255,0.40) 45%, rgba(255,255,255,0.62) 100%); }
+  header.has-hero::before { display: none; }
+  header.has-hero .eyebrow, header.has-hero h1, header.has-hero .sub { position: relative; z-index: 2; }
+  header.has-hero .sub { text-shadow: 0 1px 3px rgba(255,255,255,0.7); }
   .eyebrow { font-size: 11px; letter-spacing: 5px; color: #c2542e; opacity: 0.85; margin-bottom: 6px; }
   header h1 {
     font-size: 30px; font-weight: 700; letter-spacing: 1.5px;
@@ -57,6 +65,58 @@
   .main { display: grid; grid-template-columns: 1fr 420px; gap: 18px; }
   @media (max-width: 1050px) { .main { grid-template-columns: 1fr; } }
 
+  /* ===== 移动端适配（≤768px）===== */
+  @media (max-width: 768px) {
+    body { padding: 10px; }
+    header { padding: 16px 14px 12px; margin-bottom: 12px; }
+    header h1 { font-size: 22px; letter-spacing: 0.5px; }
+    header .sub { font-size: 11px; letter-spacing: 0.3px; }
+    .eyebrow { font-size: 9px; letter-spacing: 3px; }
+    /* Day tabs 横向滚动 */
+    .day-tabs { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; padding-bottom: 4px; -webkit-overflow-scrolling: touch; margin-bottom: 12px; }
+    .day-tabs::-webkit-scrollbar { display: none; }
+    .tab { padding: 7px 12px; font-size: 12px; flex-shrink: 0; }
+    /* Main 单列 */
+    .main { gap: 12px; }
+    .map-wrap { padding: 8px; border-radius: 12px; }
+    #map { height: clamp(300px, calc(100vh - 240px), 480px); border-radius: 8px; }
+    .style-switcher { top: 14px; right: 14px; }
+    .style-btn { padding: 5px 8px; font-size: 10px; }
+    .legend { padding: 8px 10px; gap: 6px 10px; font-size: 10px; }
+    .legend-dot { width: 12px; height: 12px; font-size: 8px; }
+    /* Info panel */
+    .info-panel { padding: 16px; min-height: auto; max-height: none; border-radius: 12px; }
+    .day-title { font-size: 16px; }
+    .day-tips.all-tip { font-size: 11.5px; padding: 12px; line-height: 1.6; }
+    .stats-bar { padding: 10px 6px; gap: 4px; }
+    .stat-num { font-size: 15px; }
+    .stat-label { font-size: 9px; letter-spacing: 0.5px; }
+    .stat-hint { font-size: 8.5px; }
+    /* POI 详情 hero 4 宫格变 2x2 但更小 */
+    .poi-hero { height: 200px; }
+    .poi-detail h3 { font-size: 17px; }
+    .info-row { grid-template-columns: 1fr; gap: 6px; }
+    /* 拍照打卡卡 */
+    .spot-card { padding: 6px; gap: 8px; }
+    .spot-thumb { width: 56px; height: 56px; }
+    .spot-text { font-size: 12px; }
+    /* 酒店卡 */
+    .hotel-card { padding: 10px 12px; }
+    .hotel-name-cn { font-size: 13px; }
+    .hotel-row { font-size: 11px; }
+    .hotel-btn { font-size: 10px; padding: 3px 8px; }
+    /* footer */
+    footer { font-size: 9px; letter-spacing: 1.5px; padding: 12px; margin-top: 16px; }
+  }
+  /* 超小屏（手机竖屏）的额外优化 */
+  @media (max-width: 480px) {
+    header h1 { font-size: 19px; }
+    #map { height: 320px; }
+    .poi-hero { height: 180px; }
+    .day-route-list li { padding: 8px 10px; }
+    .route-name { font-size: 12.5px; }
+  }
+
   .map-wrap {
     background: #fdf6ec; border-radius: 16px;
     border: 1px solid rgba(180, 120, 60, 0.25);
@@ -64,6 +124,8 @@
     box-shadow: 0 6px 20px rgba(60, 40, 20, 0.1);
   }
   #map { width: 100%; height: clamp(380px, calc(100vh - 300px), 760px); border-radius: 12px; background: #f4ebe0; box-shadow: inset 0 0 30px rgba(180, 130, 100, 0.15); }
+  /* 移动端防误触提示条 */
+  .map-gesture-hint { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 1200; background: rgba(0,0,0,0.62); color: #fff; font-size: 11px; font-weight: 600; padding: 6px 13px; border-radius: 16px; pointer-events: none; white-space: nowrap; transition: opacity 0.6s ease; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
   .leaflet-tile-pane { transition: filter 0.3s ease; }
   .map-wrap.topo .leaflet-tile-pane { filter: sepia(0.15) saturate(1.1) contrast(0.95); }
 
@@ -108,9 +170,10 @@
   .leaflet-tooltip.poi-tip { background: rgba(255,255,255,0.97); border: 1px solid rgba(0,0,0,0.12);
     border-radius: 9px; box-shadow: 0 2px 9px rgba(0,0,0,0.22); padding: 4px 9px; font-family: inherit;
     white-space: nowrap; max-width: 200px; }
-  .leaflet-tooltip.poi-tip::before { display: none; }
+  .leaflet-tooltip.poi-tip::before { display: none; }   /* 去掉默认小箭头 */
   .poi-tip-name { font-size: 12px; font-weight: 700; color: #222; }
   .poi-tip-feat { font-size: 10px; color: #6a6a6a; margin-top: 1px; white-space: normal; line-height: 1.3; max-width: 180px; }
+  /* 单日视图：路段车程小胶囊 */
   .seg-label-marker { background: transparent !important; border: none !important; }
   .seg-label { background: rgba(40,62,48,0.88); color: #fff; font-size: 10px; font-weight: 600;
     padding: 2px 8px; border-radius: 11px; white-space: nowrap; box-shadow: 0 1px 5px rgba(0,0,0,0.28); }
@@ -143,6 +206,9 @@
   .day-title { font-size: 19px; font-weight: 700; color: #c2542e; margin-bottom: 4px; }
   .day-where { font-size: 12px; color: #7a5a3a; }
   .day-route-list { list-style: none; margin-bottom: 16px; }
+  .day-route-distance { font-size: 10px; color: #7a5a3a; padding: 4px 0 4px 30px; opacity: 0.75; display: flex; align-items: center; gap: 6px; line-height: 1.4; }
+  .day-route-distance::before { content: '↓'; color: #c2542e; font-weight: 700; opacity: 0.5; }
+  .day-route-distance .dot-sep { opacity: 0.4; }
   .day-route-list li { padding: 10px 12px; margin-bottom: 6px; background: rgba(255, 240, 220, 0.5); border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: all 0.15s ease; border-left: 3px solid transparent; }
   .day-route-list li:hover { background: rgba(232, 168, 94, 0.18); border-left-color: #c2542e; transform: translateX(2px); }
   .route-num { width: 22px; height: 22px; border-radius: 50%; background: rgba(232, 168, 94, 0.18); color: #c2542e; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
@@ -152,9 +218,33 @@
   .route-icon { font-size: 16px; }
   .day-tips { background: rgba(232, 168, 94, 0.18); border-left: 3px solid #c2542e; padding: 10px 12px; border-radius: 6px; font-size: 11.5px; color: #3a2818; line-height: 1.55; }
   .day-tips.all-tip { padding: 14px 16px; font-size: 12px; line-height: 1.7; }
-  .day-tips.all-tip p { margin-bottom: 10px; }
-  .day-tips.all-tip p:last-child { margin-bottom: 0; }
-  .day-tips.all-tip p:first-child { font-weight: 600; color: #c2542e; }
+  /* 结构化 all_tip：分段卡片 + 关键词高亮 */
+  .tip-section { margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px dashed rgba(0,0,0,0.12); }
+  .tip-section:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+  .tip-section-head { font-size: 16px; font-weight: 800; color: #c2542e; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; letter-spacing: 0.5px; }
+  .tip-section-head .tip-emoji { font-size: 20px; }
+  .tip-body { font-size: 12.5px; line-height: 1.8; padding-left: 28px; color: #3a2818; }
+  /* 关键词高亮：黄色记号笔风格 */
+  .hl-quote {
+    background: linear-gradient(180deg, transparent 55%, rgba(255,224,102,0.6) 55%);
+    color: inherit;
+    font-weight: 700;
+    padding: 0 3px;
+  }
+  .hl-day { display: inline-block; padding: 1px 7px; background: #5a6c7d; color: #fff; border-radius: 4px; font-size: 11px; font-weight: 700; margin: 0 2px; letter-spacing: 0.3px; }
+  .hl-price {
+    background: linear-gradient(180deg, transparent 55%, rgba(255,170,80,0.5) 55%);
+    color: #c2542e;
+    font-weight: 700;
+    padding: 0 3px;
+  }
+  .hl-num { font-weight: 700; color: #c2542e; }
+  .hl-time {
+    background: linear-gradient(180deg, transparent 55%, rgba(122,180,230,0.55) 55%);
+    color: #2d5f8a;
+    font-weight: 700;
+    padding: 0 3px;
+  }
 
   /* 酒店推荐卡 */
   .hotel-card { background: linear-gradient(135deg, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0.5) 100%); border: 1px solid rgba(180, 120, 60, 0.25); border-left: 3px solid #c2542e; border-radius: 10px; padding: 12px 14px; margin: 14px 0 8px; }
@@ -172,11 +262,27 @@
   .hotel-btn.official { background: rgba(232, 168, 94, 0.18); color: #c2542e; }
   .hotel-btn.official:hover { background: rgba(232, 168, 94, 0.35); }
   .hotel-empty { padding: 12px; background: rgba(0,0,0,0.04); border-radius: 8px; font-size: 11.5px; color: #7a5a3a; text-align: center; font-style: italic; }
+  /* 出行前清单 */
+  .pretrip-card { background: linear-gradient(135deg, rgba(74,141,181,0.12) 0%, rgba(45,95,138,0.06) 100%); border: 1px solid rgba(74,141,181,0.3); border-left: 3px solid #2d5f8a; border-radius: 10px; padding: 12px 14px; margin: 14px 0 8px; }
+  .pretrip-title { font-size: 11px; font-weight: 700; color: #2d5f8a; letter-spacing: 1px; margin-bottom: 8px; }
+  .pretrip-row { font-size: 11.5px; color: #3a2818; line-height: 1.5; padding: 3px 0; display: flex; gap: 6px; }
+  .pretrip-row .pretrip-label { color: #7a5a3a; flex-shrink: 0; min-width: 50px; font-weight: 600; }
+  /* Plan B */
+  .planb-card { background: linear-gradient(135deg, rgba(74,141,181,0.1) 0%, rgba(45,95,138,0.05) 100%); border-left: 3px solid #4a8db5; border-radius: 8px; padding: 10px 12px; margin: 10px 0 8px; font-size: 11.5px; color: #3a2818; line-height: 1.55; }
+  /* GPX 按钮 */
+  .gpx-export { width: 100%; padding: 11px; background: linear-gradient(135deg, #58a87c 0%, #1f7a5a 100%); border: none; border-radius: 8px; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.15s; }
+  .gpx-export:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(31,122,90,0.4); }
 
   .poi-detail { display: none; }
   .poi-detail.show { display: block; }
-  .poi-detail .back-btn { background: rgba(232, 168, 94, 0.18); border: none; color: #c2542e; padding: 6px 12px; border-radius: 6px; font-size: 11px; cursor: pointer; margin-bottom: 12px; font-weight: 600; }
+  .poi-detail .back-btn { background: rgba(232, 168, 94, 0.18); border: none; color: #c2542e; padding: 6px 12px; border-radius: 6px; font-size: 11px; cursor: pointer; font-weight: 600; }
   .poi-detail .back-btn:hover { background: rgba(232, 168, 94, 0.35); }
+  .poi-nav-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .poi-nav-arrows { display: flex; align-items: center; gap: 4px; }
+  .nav-arrow { background: rgba(232, 168, 94, 0.18); border: none; color: #c2542e; width: 28px; height: 28px; border-radius: 6px; font-size: 18px; font-weight: 700; cursor: pointer; line-height: 1; display: flex; align-items: center; justify-content: center; }
+  .nav-arrow:hover { background: rgba(232, 168, 94, 0.35); }
+  .nav-arrow:disabled { opacity: 0.3; cursor: not-allowed; }
+  .nav-counter { font-size: 10.5px; color: #7a5a3a; min-width: 50px; text-align: center; font-weight: 600; }
 
   .poi-hero { width: 100%; height: 240px; border-radius: 12px; overflow: hidden; margin-bottom: 14px; position: relative; background: linear-gradient(135deg, #e8a85e 0%, #c2542e 100%); box-shadow: 0 4px 12px rgba(60, 40, 20, 0.15); }
   .poi-hero img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease, opacity 0.3s ease; }
@@ -195,9 +301,22 @@
 
   .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.92); display: none; align-items: center; justify-content: center; z-index: 9999; cursor: zoom-out; }
   .lightbox.show { display: flex; }
-  .lightbox img { max-width: 92%; max-height: 92%; border-radius: 8px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
-  .lightbox-close { position: absolute; top: 20px; right: 30px; color: #fff; font-size: 32px; cursor: pointer; opacity: 0.7; }
+  .lightbox img { max-width: 86%; max-height: 86%; border-radius: 8px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); cursor: default; }
+  .lightbox-close { position: absolute; top: 20px; right: 30px; color: #fff; font-size: 32px; cursor: pointer; opacity: 0.7; z-index: 10; }
   .lightbox-close:hover { opacity: 1; }
+  .lightbox-arrow { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; width: 48px; height: 48px; border-radius: 50%; font-size: 28px; cursor: pointer; backdrop-filter: blur(8px); transition: all 0.15s; display: flex; align-items: center; justify-content: center; line-height: 1; }
+  .lightbox-arrow:hover { background: rgba(255,255,255,0.2); transform: translateY(-50%) scale(1.1); }
+  .lightbox-arrow:disabled { opacity: 0.2; cursor: not-allowed; }
+  .lightbox-prev { left: 30px; }
+  .lightbox-next { right: 30px; }
+  .lightbox-dots { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; }
+  .lightbox-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.4); cursor: pointer; transition: all 0.2s; }
+  .lightbox-dot.active { background: #fff; transform: scale(1.4); }
+  @media (max-width: 768px) {
+    .lightbox-arrow { width: 36px; height: 36px; font-size: 22px; }
+    .lightbox-prev { left: 10px; }
+    .lightbox-next { right: 10px; }
+  }
 
   .poi-detail h3 { font-size: 20px; color: #c2542e; margin-bottom: 4px; }
   .poi-detail .en { font-size: 12px; color: #7a5a3a; margin-bottom: 12px; letter-spacing: 0.5px; }
@@ -217,7 +336,8 @@
   .tag-独家, .tag-夜景, .tag-传统, .tag-体验 { background: #b8722e; color: #fff; }
   .tag-寺庙, .tag-神社 { background: #b04060; color: #fff; }
 
-  .info-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 4px; }
+  .info-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 4px; }
+  @media (max-width: 768px) { .info-row { grid-template-columns: 1fr 1fr; } .info-row > .info-cell:last-child { grid-column: 1 / -1; } }
   .info-cell { background: rgba(255, 255, 255, 0.7); padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(180, 120, 60, 0.25); }
   .info-label { font-size: 10px; color: #7a5a3a; font-weight: 700; letter-spacing: 1px; margin-bottom: 4px; display: flex; align-items: center; gap: 4px; }
   .info-value { font-size: 12px; color: #3a2818; line-height: 1.4; font-weight: 600; }
@@ -240,18 +360,18 @@
   .detail-section.avoid-section { background: linear-gradient(135deg, rgba(199, 54, 32, 0.08) 0%, rgba(199, 54, 32, 0.04) 100%); border-left: 3px solid #c73620; }
   .detail-section ul { list-style: none; }
   .detail-section li { font-size: 12px; color: #3a2818; line-height: 1.6; padding: 5px 0 5px 8px; border-left: 2px solid rgba(232, 168, 94, 0.18); margin-bottom: 2px; }
-  /* 拍照点卡片（缩略图+文字） */
-  .spot-card { display: flex; gap: 10px; padding: 8px; border-radius: 8px; background: rgba(255,255,255,0.5); border-left: 3px solid #c2542e; margin-bottom: 6px; align-items: center; transition: all 0.15s; }
-  .spot-card:hover { background: rgba(255,255,255,0.85); transform: translateX(2px); }
-  .spot-thumb { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; flex-shrink: 0; cursor: pointer; background: rgba(232, 168, 94, 0.18); transition: transform 0.2s; }
-  .spot-thumb:hover { transform: scale(1.05); }
-  .spot-thumb.empty { display: flex; align-items: center; justify-content: center; font-size: 28px; color: #c2542e; }
-  .spot-thumb.loading { background: linear-gradient(135deg, rgba(232, 168, 94, 0.18), rgba(255,255,255,0.3)); display: flex; align-items: center; justify-content: center; }
-  .spot-thumb.loading::after { content: ''; width: 16px; height: 16px; border: 2px solid #c2542e; border-top-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; }
-  .spot-body { flex: 1; min-width: 0; }
-  .spot-text { font-size: 12.5px; color: #3a2818; line-height: 1.4; margin-bottom: 4px; font-weight: 500; }
-  .spot-more { font-size: 10px; color: #c2542e; text-decoration: none; padding: 2px 6px; border-radius: 4px; background: rgba(232, 168, 94, 0.18); display: inline-block; }
+  /* 拍照点卡片（纯文字 + 搜更多） */
+  .spot-card { padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,0.4); border-left: 3px solid #c2542e; margin-bottom: 6px; transition: all 0.15s; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .spot-card:hover { background: rgba(255,255,255,0.7); transform: translateX(2px); }
+  .spot-text { font-size: 12.5px; color: #3a2818; line-height: 1.5; font-weight: 500; flex: 1; }
+  .spot-more { font-size: 10px; color: #c2542e; text-decoration: none; padding: 3px 8px; border-radius: 4px; background: rgba(232, 168, 94, 0.18); flex-shrink: 0; font-weight: 600; }
   .spot-more:hover { background: rgba(232, 168, 94, 0.35); }
+  /* 美食列表（每项可跳 Google Maps）*/
+  .food-link { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 8px; margin-bottom: 4px; border-radius: 6px; cursor: pointer; transition: all 0.15s; text-decoration: none; color: #3a2818; border-left: 2px solid rgba(232, 168, 94, 0.18); }
+  .food-link:hover { background: rgba(74,141,181,0.1); border-left-color: #4a8db5; transform: translateX(2px); }
+  .food-text { font-size: 12px; line-height: 1.5; flex: 1; }
+  .food-pin { font-size: 11px; color: #4a8db5; opacity: 0.7; flex-shrink: 0; }
+  .food-link:hover .food-pin { opacity: 1; }
 
   .open-gmaps-btn { width: 100%; padding: 11px; background: linear-gradient(135deg, #4a8db5 0%, #2d6688 100%); border: none; border-radius: 8px; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 10px; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.15s; }
   .open-gmaps-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(74, 141, 181, 0.4); }
@@ -262,162 +382,7 @@
   .stat-label { font-size: 10px; color: #7a5a3a; letter-spacing: 1px; font-weight: 600; }
   .stat-hint { font-size: 9.5px; color: #b89060; margin-top: 2px; display: block; }
   footer { text-align: center; margin-top: 24px; padding: 16px; color: #7a5a3a; font-size: 11px; letter-spacing: 3px; }
-
-  /* ===== 移动端适配（≤768px）===== */
-  @media (max-width: 768px) {
-    body { padding: 10px; }
-    header { padding: 16px 14px 12px; margin-bottom: 12px; }
-    header h1 { font-size: 22px; letter-spacing: 0.5px; }
-    header .sub { font-size: 11px; letter-spacing: 0.3px; }
-    .eyebrow { font-size: 9px; letter-spacing: 3px; }
-    .day-tabs { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; padding-bottom: 4px; -webkit-overflow-scrolling: touch; margin-bottom: 12px; }
-    .day-tabs::-webkit-scrollbar { display: none; }
-    .tab { padding: 7px 12px; font-size: 12px; flex-shrink: 0; }
-    .main { gap: 12px; }
-    .map-wrap { padding: 8px; border-radius: 12px; }
-    #map { height: clamp(300px, calc(100vh - 240px), 480px); border-radius: 8px; }
-    .style-switcher { top: 14px; right: 14px; }
-    .style-btn { padding: 5px 8px; font-size: 10px; }
-    .legend { padding: 8px 10px; gap: 6px 10px; font-size: 10px; }
-    .legend-dot { width: 12px; height: 12px; font-size: 8px; }
-    .info-panel { padding: 16px; min-height: auto; max-height: none; border-radius: 12px; }
-    .day-title { font-size: 16px; }
-    .day-tips, .day-tips.all-tip { font-size: 11.5px; padding: 12px; line-height: 1.6; }
-    .stats-bar { padding: 10px 6px; gap: 4px; }
-    .stat-num { font-size: 15px; }
-    .stat-label { font-size: 9px; letter-spacing: 0.5px; }
-    .stat-hint { font-size: 8.5px; }
-    .poi-hero { height: 200px; }
-    .poi-detail h3 { font-size: 17px; }
-    .info-row { grid-template-columns: 1fr; gap: 6px; }
-    .spot-card { padding: 6px; gap: 8px; }
-    .spot-thumb { width: 56px; height: 56px; }
-    .spot-text { font-size: 12px; }
-    .hotel-card { padding: 10px 12px; }
-    .hotel-name-cn { font-size: 13px; }
-    .hotel-row { font-size: 11px; }
-    .hotel-btn { font-size: 10px; padding: 3px 8px; }
-    footer { font-size: 9px; letter-spacing: 1.5px; padding: 12px; margin-top: 16px; }
-  }
-  @media (max-width: 480px) {
-    header h1 { font-size: 19px; }
-    #map { height: 320px; }
-    .poi-hero { height: 180px; }
-    .day-route-list li { padding: 8px 10px; }
-    .route-name { font-size: 12.5px; }
-  }
-
-
-  /* v0.7 新增 */
-  .poi-nav-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-  .poi-nav-arrows { display: flex; align-items: center; gap: 4px; }
-  .nav-arrow { background: rgba(0,0,0,0.08); border: none; color: inherit; width: 28px; height: 28px; border-radius: 6px; font-size: 18px; font-weight: 700; cursor: pointer; line-height: 1; display: flex; align-items: center; justify-content: center; opacity: 0.7; }
-  .nav-arrow:hover { background: rgba(0,0,0,0.15); opacity: 1; }
-  .nav-arrow:disabled { opacity: 0.2; cursor: not-allowed; }
-  .nav-counter { font-size: 10.5px; opacity: 0.7; min-width: 50px; text-align: center; font-weight: 600; }
-  .day-route-distance { font-size: 10px; padding: 4px 0 4px 30px; opacity: 0.75; display: flex; align-items: center; gap: 6px; line-height: 1.4; }
-  .day-route-distance::before { content: '↓'; font-weight: 700; opacity: 0.5; }
-  .day-route-distance .dot-sep { opacity: 0.4; }
-  .lightbox-arrow { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; width: 48px; height: 48px; border-radius: 50%; font-size: 28px; cursor: pointer; backdrop-filter: blur(8px); transition: all 0.15s; display: flex; align-items: center; justify-content: center; line-height: 1; }
-  .lightbox-arrow:hover { background: rgba(255,255,255,0.2); transform: translateY(-50%) scale(1.1); }
-  .lightbox-arrow:disabled { opacity: 0.2; cursor: not-allowed; }
-  .lightbox-prev { left: 30px; }
-  .lightbox-next { right: 30px; }
-  .lightbox-dots { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; }
-  .lightbox-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.4); cursor: pointer; transition: all 0.2s; }
-  .lightbox-dot.active { background: #fff; transform: scale(1.4); }
-  @media (max-width: 768px) {
-    .lightbox-arrow { width: 36px; height: 36px; font-size: 22px; }
-    .lightbox-prev { left: 10px; }
-    .lightbox-next { right: 10px; }
-  }
-  .pretrip-card { background: linear-gradient(135deg, rgba(74,141,181,0.12) 0%, rgba(45,95,138,0.06) 100%); border: 1px solid rgba(74,141,181,0.3); border-left: 3px solid #2d5f8a; border-radius: 10px; padding: 12px 14px; margin: 14px 0 8px; }
-  .pretrip-title { font-size: 11px; font-weight: 700; color: #2d5f8a; letter-spacing: 1px; margin-bottom: 8px; }
-  .pretrip-row { font-size: 11.5px; line-height: 1.5; padding: 3px 0; display: flex; gap: 6px; }
-  .pretrip-row .pretrip-label { opacity: 0.7; flex-shrink: 0; min-width: 50px; font-weight: 600; }
-  .planb-card { background: linear-gradient(135deg, rgba(74,141,181,0.1) 0%, rgba(45,95,138,0.05) 100%); border-left: 3px solid #4a8db5; border-radius: 8px; padding: 10px 12px; margin: 10px 0 8px; font-size: 11.5px; line-height: 1.55; }
-  .gpx-export { width: 100%; padding: 11px; background: linear-gradient(135deg, #58a87c 0%, #1f7a5a 100%); border: none; border-radius: 8px; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.15s; }
-  .gpx-export:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(31,122,90,0.4); }
-
-
-  /* L: 拍照点纯文字 + 美食 Google Maps */
-  .spot-card { padding: 8px 10px !important; gap: 8px !important; display: flex !important; justify-content: space-between !important; align-items: center !important; }
-  
-  .spot-body { display: contents; }
-  .food-link { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 8px; margin-bottom: 4px; border-radius: 6px; cursor: pointer; transition: all 0.15s; text-decoration: none; color: inherit; border-left: 2px solid rgba(0,0,0,0.1); }
-  .food-link:hover { background: rgba(74,141,181,0.1); border-left-color: #4a8db5; transform: translateX(2px); }
-  .food-text { font-size: 12px; line-height: 1.5; flex: 1; }
-  .food-pin { font-size: 11px; color: #4a8db5; opacity: 0.7; flex-shrink: 0; }
-  .food-link:hover .food-pin { opacity: 1; }
-
-
-  /* M: all_tip 重点高亮 */
-  .tip-section { margin-bottom: 14px; }
-  .tip-section:last-child { margin-bottom: 0; }
-  .tip-section-head { font-size: 13px; font-weight: 800; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; letter-spacing: 0.5px; }
-  .tip-section-head .tip-emoji { font-size: 16px; }
-  .tip-body { font-size: 12px; line-height: 1.75; padding-left: 22px; }
-  .hl-quote { color: var(--accent, #b04060); background: rgba(176,64,96,0.12); padding: 1px 5px; border-radius: 3px; font-weight: 700; }
-  .hl-day { display: inline-block; padding: 1px 6px; background: #555; color: #fff; border-radius: 4px; font-size: 11px; font-weight: 700; margin: 0 2px; letter-spacing: 0.3px; }
-  .hl-price { color: #c2542e; font-weight: 700; background: rgba(194,84,46,0.08); padding: 1px 4px; border-radius: 3px; }
-  .hl-num { font-weight: 700; }
-  .hl-time { background: rgba(74,141,181,0.12); color: #2d5f8a; padding: 1px 5px; border-radius: 3px; font-weight: 600; }
-
-
-  /* L-fix: 拍照点纯文字（去掉缩略图，只显示文字+搜图） */
-  .spot-card { padding: 8px 10px; gap: 8px; display: flex; justify-content: space-between; align-items: center; border-radius: 8px; background: rgba(255,255,255,0.4); border-left: 3px solid rgba(176,64,96,0.4); margin-bottom: 6px; }
-  .spot-card:hover { background: rgba(255,255,255,0.7); transform: translateX(2px); transition: all 0.15s; }
-  .spot-card .spot-thumb, .spot-card .spot-body { display: none !important; }
-  .spot-card > .spot-text { display: block !important; font-size: 12.5px; line-height: 1.5; font-weight: 500; flex: 1; }
-  .spot-card > .spot-more { display: inline-block !important; font-size: 10px; padding: 3px 8px; border-radius: 4px; background: rgba(176,64,96,0.15); color: #b04060; flex-shrink: 0; font-weight: 600; text-decoration: none; }
-  .spot-card > .spot-more:hover { background: rgba(176,64,96,0.3); }
-
-
-  /* N: all_tip 调优（标题大+黄色记号笔+分隔线） */
-  .tip-section { margin-bottom: 18px !important; padding-bottom: 16px !important; border-bottom: 1px dashed rgba(0,0,0,0.12) !important; }
-  .tip-section:last-child { margin-bottom: 0 !important; padding-bottom: 0 !important; border-bottom: none !important; }
-  .tip-section-head { font-size: 16px !important; font-weight: 800 !important; margin-bottom: 8px !important; gap: 8px !important; }
-  .tip-section-head .tip-emoji { font-size: 20px !important; }
-  .tip-body { font-size: 12.5px !important; line-height: 1.8 !important; padding-left: 28px !important; }
-  .hl-quote {
-    background: linear-gradient(180deg, transparent 55%, rgba(255,224,102,0.6) 55%) !important;
-    color: inherit !important;
-    font-weight: 700;
-    padding: 0 3px;
-  }
-  .hl-day { background: #5a6c7d !important; color: #fff !important; padding: 1px 7px !important; }
-  .hl-price {
-    background: linear-gradient(180deg, transparent 55%, rgba(255,170,80,0.5) 55%) !important;
-    color: #c2542e !important;
-    font-weight: 700;
-    padding: 0 3px;
-  }
-  .hl-time {
-    background: linear-gradient(180deg, transparent 55%, rgba(122,180,230,0.55) 55%) !important;
-    color: #2d5f8a !important;
-    font-weight: 700;
-    padding: 0 3px;
-  }
-
-
-  /* P: 加 duration 第 3 个 info-cell（grid 改 3 列） */
-  .info-row { grid-template-columns: 1fr 1fr 1fr !important; }
-  @media (max-width: 768px) {
-    .info-row { grid-template-columns: 1fr 1fr !important; }
-    .info-row > .info-cell:last-child { grid-column: 1 / -1 !important; }
-  }
-
 </style>
-<style id="hero-bg-style">
-  .hero-bg { position: absolute; inset: 0; z-index: 0; background-size: cover; background-position: center; opacity: 0; transition: opacity 0.8s ease; }
-  header.has-hero .hero-bg { opacity: 1; }
-  header.has-hero .hero-bg::after { content: ""; position: absolute; inset: 0;
-    background: linear-gradient(180deg, rgba(255,255,255,0.58) 0%, rgba(255,255,255,0.40) 45%, rgba(255,255,255,0.62) 100%); }
-  header.has-hero::before { display: none; }
-  header.has-hero .eyebrow, header.has-hero h1, header.has-hero .sub { position: relative; z-index: 2; }
-  header.has-hero .sub { text-shadow: 0 1px 3px rgba(255,255,255,0.7); }
-</style>
-<style id="gesture-hint-style">.map-gesture-hint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:1200;background:rgba(0,0,0,0.62);color:#fff;font-size:11px;font-weight:600;padding:6px 13px;border-radius:16px;pointer-events:none;white-space:nowrap;transition:opacity 0.6s ease;box-shadow:0 2px 8px rgba(0,0,0,0.3);}</style>
 </head>
 <body>
 <!-- LIVEMAP-BACK-BTN -->
@@ -426,6 +391,7 @@
 
 <div class="app">
   <header>
+    <div class="hero-bg"></div>
     <div class="eyebrow">ORLANDO · LIVEMAP · 2026</div>
     <h1>🎢 奥兰多 5 天主题乐园之旅</h1>
     <div class="sub">Orlando Theme Park Adventure</div>
@@ -434,10 +400,10 @@
   <div class="day-tabs" id="dayTabs">
     <div class="tab all active" data-day="all"><span class="dot"></span>全部 5 天</div>
     
-    <div class="tab" data-day="1" style="color:#ff9999"><span class="dot"></span>Day 1 · Universal 初体验</div>
-    <div class="tab" data-day="2" style="color:#ffcc99"><span class="dot"></span>Day 2 · Universal 深度游</div>
-    <div class="tab" data-day="3" style="color:#ffff99"><span class="dot"></span>Day 3 · Disney 魔法开启</div>
-    <div class="tab" data-day="4" style="color:#99ff99"><span class="dot"></span>Day 4 · Disney 欢乐继续</div>
+    <div class="tab" data-day="1" style="color:#ff9999"><span class="dot"></span>Day 1 · 环球初体验</div>
+    <div class="tab" data-day="2" style="color:#ffcc99"><span class="dot"></span>Day 2 · 环球深度游</div>
+    <div class="tab" data-day="3" style="color:#ffff99"><span class="dot"></span>Day 3 · 迪士尼魔法开启</div>
+    <div class="tab" data-day="4" style="color:#99ff99"><span class="dot"></span>Day 4 · 迪士尼欢乐继续</div>
     <div class="tab" data-day="5" style="color:#99ccff"><span class="dot"></span>Day 5 · 美好返程</div>
   </div>
 
@@ -449,19 +415,26 @@
         <button class="style-btn" data-style="topo" onclick="switchStyle('topo')">🌄 地形</button>
         <button class="style-btn" data-style="satellite" onclick="switchStyle('satellite')">🛰️ 实景</button>
       </div>
-      <div class="legend"><div class="legend-item"><span class="legend-dot" style="background:#ff9999;color:#fff">🎢</span>主题乐园</div>
-        <div class="legend-item"><span class="legend-dot" style="background:#ffff99;color:#fff">🏰</span>迪士尼园区</div>
-        <div class="legend-item"><span class="legend-dot" style="background:#99ff99;color:#fff">🐒</span>动物相关</div>
-        <div class="legend-item"><span class="legend-dot" style="background:#99ccff;color:#fff">🌊</span>水乐园</div>
-        <div class="legend-item"><span class="legend-dot" style="background:#4a5d52;color:#fff">✈️</span>交通枢纽</div>
-        <div class="legend-item"><span class="legend-dot" style="background:#c97b5a;color:#fff">🍔</span>美食</div>
-        <div class="legend-item"><span class="legend-dot" style="background:#6b7a6e;color:#fff">📸</span>观景拍照点</div></div>
+      <div class="legend"><div class="legend-item"><span class="legend-dot" style="background:rgb(255, 153, 153);color:#fff">🎢</span>主题乐园</div>
+        <div class="legend-item"><span class="legend-dot" style="background:rgb(255, 255, 153);color:#fff">🏰</span>迪士尼园区</div>
+        <div class="legend-item"><span class="legend-dot" style="background:rgb(153, 255, 153);color:#fff">🐒</span>动物相关</div>
+        <div class="legend-item"><span class="legend-dot" style="background:rgb(153, 204, 255);color:#fff">🌊</span>水乐园</div>
+        <div class="legend-item"><span class="legend-dot" style="background:rgb(74, 93, 82);color:#fff">✈️</span>交通枢纽</div>
+        <div class="legend-item"><span class="legend-dot" style="background:rgb(201, 123, 90);color:#fff">🍔</span>美食</div>
+        <div class="legend-item"><span class="legend-dot" style="background:rgb(107, 122, 110);color:#fff">📸</span>观景拍照点</div></div>
     </div>
 
     <div class="info-panel">
       <div id="dayOverview"></div>
       <div id="poiDetail" class="poi-detail">
-        <button class="back-btn" onclick="closeDetail()">← 返回行程</button>
+        <div class="poi-nav-bar">
+          <button class="back-btn" onclick="closeDetail()">← 返回行程</button>
+          <div class="poi-nav-arrows">
+            <button class="nav-arrow" id="prevPoiBtn" onclick="navPoi(-1)" title="上一个 POI (←)">‹</button>
+            <span class="nav-counter" id="poiCounter">1 / 1</span>
+            <button class="nav-arrow" id="nextPoiBtn" onclick="navPoi(1)" title="下一个 POI (→)">›</button>
+          </div>
+        </div>
         <div class="poi-hero" id="pdHero"></div>
         <h3 id="pdName"></h3>
         <div class="en" id="pdEn"></div>
@@ -475,6 +448,10 @@
             <div class="info-label">⏰ 营业时间</div>
             <div class="info-value" id="pdHours">—</div>
           </div>
+          <div class="info-cell" title="建议在此 POI 停留的时间">
+            <div class="info-label">⏱️ 建议游玩</div>
+            <div class="info-value" id="pdDuration">—</div>
+          </div>
         </div>
         <div class="fx-note">💱 价格已换算为人民币 · 汇率 $1 USD ≈ ¥7.2 RMB</div>
         <div class="guide-links" id="pdGuides"></div>
@@ -484,7 +461,7 @@
           <div id="pdPhotoSpots"></div>
         </div>
         <div class="detail-section" id="pdFoodSection" style="display:none;">
-          <div class="detail-section-title food">🍜 推荐美食（点 📍 跳 Google Maps）</div>
+          <div class="detail-section-title food">🍜 推荐美食（点击 📍 跳 Google Maps）</div>
           <div id="pdFoods"></div>
         </div>
         <div class="detail-section" id="pdMichelinSection" style="display:none;">
@@ -504,15 +481,18 @@
 </div>
 
 <div class="lightbox" id="lightbox" onclick="closeLightbox()">
-  <span class="lightbox-close">×</span>
-  <img id="lightboxImg" alt="">
+  <span class="lightbox-close" onclick="event.stopPropagation();closeLightbox();">×</span>
+  <button class="lightbox-arrow lightbox-prev" onclick="event.stopPropagation();navLightbox(-1);">‹</button>
+  <img id="lightboxImg" alt="" onclick="event.stopPropagation();">
+  <button class="lightbox-arrow lightbox-next" onclick="event.stopPropagation();navLightbox(1);">›</button>
+  <div class="lightbox-dots" id="lightboxDots" onclick="event.stopPropagation();"></div>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
   integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
 <script>
-const POIs = [{"id": "universal_studios", "day": 1, "num": 1, "name": "环球影城", "en": "Universal Studios Florida", "lat": 28.4747, "lng": -81.4669, "icon": "🎢", "color": "#ff9999", "search": "Universal Studios Florida", "price": "$109 - $159", "hours": "9:00 - 22:00", "desc": "必看的主题乐园，哈利波特园区超震撼。提前买快速通行证，避开周末高峰。", "tags": ["必看", "亲子"], "time": "上午", "photo_spots": ["📸 在哈利波特城堡前合影", "📸 与卡通人物互动拍照"], "foods": ["🍔 黄油啤酒（$10）", "🍕 披萨（$15）"]}, {"id": "islands_of_adventure", "day": 1, "num": 2, "name": "冒险岛", "en": "Universal's Islands of Adventure", "lat": 28.4793, "lng": -81.4633, "icon": "🎢", "color": "#ff9999", "search": "Universal's Islands of Adventure", "price": "$109 - $159", "hours": "9:00 - 22:00", "desc": "刺激项目众多，蜘蛛侠过山车超好玩。提前规划路线，节省时间。", "tags": ["必去", "亲子"], "time": "下午", "photo_spots": ["📸 在蜘蛛侠园区拍照", "📸 与恐龙雕塑合影"], "foods": ["🌭 热狗（$8）", "🍟 薯条（$6）"]}, {"id": "volcano_bay", "day": 2, "num": 1, "name": "火山湾水乐园", "en": "Universal's Volcano Bay", "lat": 28.4778, "lng": -81.4608, "icon": "🌊", "color": "#ff9999", "search": "Universal's Volcano Bay", "price": "$79 - $99", "hours": "10:00 - 18:00", "desc": "体验水上刺激项目，造浪池很有趣。提前带好泳衣和毛巾。", "tags": ["必看", "亲子"], "time": "上午", "photo_spots": ["📸 在火山前拍照", "📸 在造浪池边合影"], "foods": ["🍧 冰淇淋（$5）", "🍹 果汁（$8）"]}, {"id": "universal_citywalk", "day": 2, "num": 2, "name": "环球城市大道", "en": "Universal CityWalk", "lat": 28.4735, "lng": -81.4657, "icon": "🛍️", "color": "#ff9999", "search": "Universal CityWalk", "price": "免费", "hours": "10:00 - 24:00", "desc": "购物餐饮娱乐一体，有很多特色餐厅。晚上灯光很美，适合夜游。", "tags": ["必去", "美食"], "time": "晚上", "photo_spots": ["📸 在霓虹灯招牌前拍照", "📸 与街头艺人合影"], "foods": ["🍕 意大利披萨（$20）", "🍰 蛋糕（$10）"]}, {"id": "magic_kingdom", "day": 3, "num": 1, "name": "魔法王国", "en": "Magic Kingdom", "lat": 28.4193, "lng": -81.5817, "icon": "🏰", "color": "#ffff99", "search": "Magic Kingdom", "price": "$109 - $159", "hours": "9:00 - 22:00", "desc": "迪士尼经典园区，灰姑娘城堡超梦幻。提前预约热门项目，观看烟花表演。", "tags": ["必看", "亲子"], "time": "上午", "photo_spots": ["📸 在灰姑娘城堡前拍照", "📸 与迪士尼人物合影"], "foods": ["🍿 爆米花（$8）", "🍭 棉花糖（$6）"]}, {"id": "epcot", "day": 3, "num": 2, "name": "未来世界", "en": "Epcot", "lat": 28.3754, "lng": -81.5491, "icon": "🌟", "color": "#ffff99", "search": "Epcot", "price": "$109 - $159", "hours": "9:00 - 22:00", "desc": "展示未来科技和世界文化，太空任务项目很刺激。可品尝各国美食。", "tags": ["必去", "亲子"], "time": "下午", "photo_spots": ["📸 在地球仪前拍照", "📸 在各国展馆前合影"], "foods": ["🥨 德国面包（$10）", "🍣 日本寿司（$15）"]}, {"id": "hollywood_studios", "day": 4, "num": 1, "name": "好莱坞影城", "en": "Disney's Hollywood Studios", "lat": 28.3788, "lng": -81.5584, "icon": "🎬", "color": "#99ff99", "search": "Disney's Hollywood Studios", "price": "$109 - $159", "hours": "9:00 - 22:00", "desc": "体验电影主题项目，星球大战园区超酷。提前排队看演出。", "tags": ["必看", "亲子"], "time": "上午", "photo_spots": ["📸 在星球大战飞船前拍照", "📸 与电影角色合影"], "foods": ["🍔 汉堡（$12）", "🍟 薯条（$6）"]}, {"id": "animal_kingdom", "day": 4, "num": 2, "name": "动物王国", "en": "Disney's Animal Kingdom", "lat": 28.3575, "lng": -81.5904, "icon": "🐒", "color": "#99ff99", "search": "Disney's Animal Kingdom", "price": "$109 - $159", "hours": "9:00 - 22:00", "desc": "近距离接触野生动物，潘多拉星球很美。早上先去看动物。", "tags": ["必去", "亲子"], "time": "下午", "photo_spots": ["📸 在潘多拉星球前拍照", "📸 与长颈鹿合影"], "foods": ["🍗 烤鸡（$15）", "🥗 沙拉（$10）"]}, {"id": "seaworld_orlando", "day": 5, "num": 1, "name": "海洋世界", "en": "SeaWorld Orlando", "lat": 28.4118, "lng": -81.5103, "icon": "🐬", "color": "#99ccff", "search": "SeaWorld Orlando", "price": "$109 - $159", "hours": "9:00 - 18:00", "desc": "观看海豚海狮表演，体验水上过山车。提前预订表演座位。", "tags": ["必看", "亲子"], "time": "上午", "photo_spots": ["📸 在海豚池边拍照", "📸 与企鹅合影"], "foods": ["🍤 炸虾（$12）", "🍦 冰淇淋（$5）"]}, {"id": "aquatica", "day": 5, "num": 2, "name": "海洋世界水乐园", "en": "Aquatica Orlando", "lat": 28.4102, "lng": -81.5077, "icon": "🌊", "color": "#99ccff", "search": "Aquatica Orlando", "price": "$79 - $99", "hours": "10:00 - 18:00", "desc": "享受水上乐趣，造浪池和滑道很刺激。带好防水装备。", "tags": ["必去", "亲子"], "time": "下午", "photo_spots": ["📸 在水滑梯前拍照", "📸 在造浪池边合影"], "foods": ["🍧 刨冰（$6）", "🍹 果汁（$8）"]}, {"id": "orlando_outlets", "day": 5, "num": 3, "name": "奥兰多奥特莱斯", "en": "Orlando Premium Outlets", "lat": 28.4967, "lng": -81.4577, "icon": "🛍️", "color": "#99ccff", "search": "Orlando Premium Outlets", "price": "免费", "hours": "10:00 - 22:00", "desc": "购物好去处，有很多品牌折扣。提前了解优惠信息。", "tags": ["必去", "购物"], "time": "傍晚", "photo_spots": ["📸 在奥特莱斯标志前拍照", "📸 与购物袋合影"], "foods": ["🍔 汉堡（$10）", "🍟 薯条（$6）"]}, {"id": "orlando_international_airport", "day": 5, "num": 4, "name": "奥兰多国际机场", "en": "Orlando International Airport", "lat": 28.4293, "lng": -81.3089, "icon": "✈️", "color": "#4a5d52", "search": "Orlando International Airport", "price": "免费", "hours": "24h", "desc": "办理登机手续，结束愉快旅程。提前到达机场。", "tags": ["交通"], "time": "晚上", "photo_spots": [], "foods": []}, {"id": "universal_harry_potter_area", "day": 1, "num": 3, "name": "哈利波特园区", "en": "The Wizarding World of Harry Potter", "lat": 28.4755, "lng": -81.4672, "icon": "🧙", "color": "#ff9999", "search": "The Wizarding World of Harry Potter", "price": "包含在环球影城门票内", "hours": "与环球影城一致", "desc": "还原魔法世界，霍格沃茨城堡超逼真。提前购买魔杖，体验互动魔法。", "tags": ["必看", "亲子"], "time": "中午", "photo_spots": ["📸 在霍格沃茨城堡前拍照", "📸 与魔法生物合影"], "foods": ["🍺 黄油啤酒（$10）", "🧁 魔法蛋糕（$8）"]}, {"id": "disney_fantasyland", "day": 3, "num": 3, "name": "迪士尼梦幻世界", "en": "Fantasyland", "lat": 28.4201, "lng": -81.5822, "icon": "🌈", "color": "#ffff99", "search": "Fantasyland", "price": "包含在魔法王国门票内", "hours": "与魔法王国一致", "desc": "充满童话色彩，旋转木马很浪漫。提前排队玩热门项目。", "tags": ["必去", "亲子"], "time": "中午", "photo_spots": ["📸 在旋转木马前拍照", "📸 与童话人物合影"], "foods": ["🍭 棒棒糖（$6）", "🍦 冰淇淋（$5）"]}, {"id": "universal_spiderman_ride", "day": 1, "num": 4, "name": "蜘蛛侠过山车", "en": "The Amazing Adventures of Spider - Man", "lat": 28.479, "lng": -81.4636, "icon": "🕷️", "color": "#ff9999", "search": "The Amazing Adventures of Spider - Man", "price": "包含在冒险岛门票内", "hours": "与冒险岛一致", "desc": "超刺激的过山车体验，3D 效果逼真。使用快速通行证节省时间。", "tags": ["必看", "亲子"], "time": "下午", "photo_spots": ["📸 在蜘蛛侠标志前拍照", "📸 与蜘蛛侠人偶合影"], "foods": ["🌭 热狗（$8）", "🍟 薯条（$6）"]}, {"id": "disney_star_wars_area", "day": 4, "num": 3, "name": "迪士尼星球大战园区", "en": "Star Wars: Galaxy's Edge", "lat": 28.3792, "lng": -81.5587, "icon": "🚀", "color": "#99ff99", "search": "Star Wars: Galaxy's Edge", "price": "包含在好莱坞影城门票内", "hours": "与好莱坞影城一致", "desc": "沉浸式体验星球大战世界，千年隼飞行很有趣。提前预约体验项目。", "tags": ["必去", "亲子"], "time": "中午", "photo_spots": ["📸 在千年隼飞船前拍照", "📸 与星球大战角色合影"], "foods": ["🍔 汉堡（$12）", "🍟 薯条（$6）"]}, {"id": "universal_minion_area", "day": 2, "num": 3, "name": "小黄人园区", "en": "Despicable Me Minion Mayhem", "lat": 28.474, "lng": -81.4662, "icon": "🤡", "color": "#ff9999", "search": "Despicable Me Minion Mayhem", "price": "包含在环球影城门票内", "hours": "与环球影城一致", "desc": "可爱的小黄人主题区，互动项目多。适合亲子游玩。", "tags": ["必看", "亲子"], "time": "中午", "photo_spots": ["📸 在小黄人雕像前拍照", "📸 与小黄人合影"], "foods": ["🍦 小黄人冰淇淋（$8）", "🍿 爆米花（$6）"]}, {"id": "disney_toy_story_area", "day": 3, "num": 4, "name": "迪士尼玩具总动员园区", "en": "Toy Story Land", "lat": 28.4198, "lng": -81.5819, "icon": "🧸", "color": "#ffff99", "search": "Toy Story Land", "price": "包含在魔法王国门票内", "hours": "与魔法王国一致", "desc": "玩具主题园区，游乐设施适合小朋友。提前带好相机拍照。", "tags": ["必去", "亲子"], "time": "下午", "photo_spots": ["📸 在胡迪牛仔嘉年华前拍照", "📸 与玩具人物合影"], "foods": ["🍭 棉花糖（$6）", "🍦 冰淇淋（$5）"]}, {"id": "universal_jurassic_park", "day": 2, "num": 4, "name": "侏罗纪公园", "en": "Jurassic Park River Adventure", "lat": 28.4795, "lng": -81.463, "icon": "🦖", "color": "#ff9999", "search": "Jurassic Park River Adventure", "price": "包含在冒险岛门票内", "hours": "与冒险岛一致", "desc": "体验恐龙世界，激流勇进很刺激。穿好雨衣。", "tags": ["必看", "亲子"], "time": "下午", "photo_spots": ["📸 在恐龙雕塑前拍照", "📸 与恐龙人偶合影"], "foods": ["🌭 热狗（$8）", "🍟 薯条（$6）"]}, {"id": "disney_its_a_small_world", "day": 3, "num": 5, "name": "小小世界", "en": "It's a Small World", "lat": 28.4203, "lng": -81.5825, "icon": "🌍", "color": "#ffff99", "search": "It's a Small World", "price": "包含在魔法王国门票内", "hours": "与魔法王国一致", "desc": "温馨的乘船游览项目，感受世界文化。适合全家一起。", "tags": ["必去", "亲子"], "time": "傍晚", "photo_spots": ["📸 在小小世界建筑前拍照", "📸 与各国娃娃合影"], "foods": ["🍭 棒棒糖（$6）", "🍦 冰淇淋（$5）"]}];
+const POIs = [{"id": "universal_studios", "day": 1, "num": 1, "name": "环球影城", "en": "Universal Studios Florida", "lat": 28.4747, "lng": -81.4669, "icon": "🎢", "color": "#ff9999", "search": "Universal Studios Florida", "price": "$109 - $159", "hours": "9:00 - 22:00", "desc": "必看的主题乐园，哈利波特园区超震撼。提前买快速通行证，避开周末高峰。", "tags": ["必看", "亲子"], "time": "上午", "photo_spots": ["📸 在哈利波特城堡前合影", "📸 与卡通人物互动拍照"], "foods": ["🍔 黄油啤酒（$10）", "🍕 披萨（$15）"]}, {"id": "islands_of_adventure", "day": 1, "num": 2, "name": "冒险岛", "en": "Universal's Islands of Adventure", "lat": 28.4793, "lng": -81.4633, "icon": "🎢", "color": "#ff9999", "search": "Universal's Islands of Adventure", "price": "$109 - $159", "hours": "9:00 - 22:00", "desc": "刺激项目众多，蜘蛛侠过山车超好玩。提前规划路线，节省时间。", "tags": ["必去", "亲子"], "time": "下午", "photo_spots": ["📸 在蜘蛛侠园区拍照", "📸 与恐龙雕塑合影"], "foods": ["🌭 热狗（$8）", "🍟 薯条（$6）"]}, {"id": "volcano_bay", "day": 2, "num": 1, "name": "火山湾水乐园", "en": "Universal's Volcano Bay", "lat": 28.4778, "lng": -81.4608, "icon": "🌊", "color": "#ff9999", "search": "Universal's Volcano Bay", "price": "$79 - $99", "hours": "10:00 - 18:00", "desc": "体验水上刺激项目，造浪池很有趣。提前带好泳衣和毛巾。", "tags": ["必看", "亲子"], "time": "上午", "photo_spots": ["📸 在火山前拍照", "📸 在造浪池边合影"], "foods": ["🍧 冰淇淋（$5）", "🍹 果汁（$8）"]}, {"id": "universal_citywalk", "day": 2, "num": 2, "name": "环球城市大道", "en": "Universal CityWalk", "lat": 28.4735, "lng": -81.4657, "icon": "🛍️", "color": "#ff9999", "search": "Universal CityWalk", "price": "免费", "hours": "10:00 - 24:00", "desc": "购物餐饮娱乐一体，有很多特色餐厅。晚上灯光很美，适合夜游。", "tags": ["必去", "美食"], "time": "晚上", "photo_spots": ["📸 在霓虹灯招牌前拍照", "📸 与街头艺人合影"], "foods": ["🍕 意大利披萨（$20）", "🍰 蛋糕（$10）"]}, {"id": "magic_kingdom", "day": 3, "num": 1, "name": "魔法王国", "en": "Magic Kingdom", "lat": 28.4193, "lng": -81.5817, "icon": "🏰", "color": "#ffff99", "search": "Magic Kingdom", "price": "$109 - $159", "hours": "9:00 - 22:00", "desc": "迪士尼经典园区，灰姑娘城堡超梦幻。提前预约热门项目，观看烟花表演。", "tags": ["必看", "亲子"], "time": "上午", "photo_spots": ["📸 在灰姑娘城堡前拍照", "📸 与迪士尼人物合影"], "foods": ["🍿 爆米花（$8）", "🍭 棉花糖（$6）"]}, {"id": "epcot", "day": 3, "num": 2, "name": "未来世界", "en": "Epcot", "lat": 28.3754, "lng": -81.5491, "icon": "🌟", "color": "#ffff99", "search": "Epcot", "price": "$109 - $159", "hours": "9:00 - 22:00", "desc": "展示未来科技和世界文化，太空任务项目很刺激。可品尝各国美食。", "tags": ["必去", "亲子"], "time": "下午", "photo_spots": ["📸 在地球仪前拍照", "📸 在各国展馆前合影"], "foods": ["🥨 德国面包（$10）", "🍣 日本寿司（$15）"]}, {"id": "hollywood_studios", "day": 4, "num": 1, "name": "好莱坞影城", "en": "Disney's Hollywood Studios", "lat": 28.3788, "lng": -81.5584, "icon": "🎬", "color": "#99ff99", "search": "Disney's Hollywood Studios", "price": "$109 - $159", "hours": "9:00 - 22:00", "desc": "体验电影主题项目，星球大战园区超酷。提前排队看演出。", "tags": ["必看", "亲子"], "time": "上午", "photo_spots": ["📸 在星球大战飞船前拍照", "📸 与电影角色合影"], "foods": ["🍔 汉堡（$12）", "🍟 薯条（$6）"]}, {"id": "animal_kingdom", "day": 4, "num": 2, "name": "动物王国", "en": "Disney's Animal Kingdom", "lat": 28.3575, "lng": -81.5904, "icon": "🐒", "color": "#99ff99", "search": "Disney's Animal Kingdom", "price": "$109 - $159", "hours": "9:00 - 22:00", "desc": "近距离接触野生动物，潘多拉星球很美。早上先去看动物。", "tags": ["必去", "亲子"], "time": "下午", "photo_spots": ["📸 在潘多拉星球前拍照", "📸 与长颈鹿合影"], "foods": ["🍗 烤鸡（$15）", "🥗 沙拉（$10）"]}, {"id": "seaworld_orlando", "day": 5, "num": 1, "name": "海洋世界", "en": "SeaWorld Orlando", "lat": 28.4118, "lng": -81.5103, "icon": "🐬", "color": "#99ccff", "search": "SeaWorld Orlando", "price": "$109 - $159", "hours": "9:00 - 18:00", "desc": "观看海豚海狮表演，体验水上过山车。提前预订表演座位。", "tags": ["必看", "亲子"], "time": "上午", "photo_spots": ["📸 在海豚池边拍照", "📸 与企鹅合影"], "foods": ["🍤 炸虾（$12）", "🍦 冰淇淋（$5）"]}, {"id": "aquatica", "day": 5, "num": 2, "name": "海洋世界水乐园", "en": "Aquatica Orlando", "lat": 28.4102, "lng": -81.5077, "icon": "🌊", "color": "#99ccff", "search": "Aquatica Orlando", "price": "$79 - $99", "hours": "10:00 - 18:00", "desc": "享受水上乐趣，造浪池和滑道很刺激。带好防水装备。", "tags": ["必去", "亲子"], "time": "下午", "photo_spots": ["📸 在水滑梯前拍照", "📸 在造浪池边合影"], "foods": ["🍧 刨冰（$6）", "🍹 果汁（$8）"]}, {"id": "orlando_outlets", "day": 5, "num": 3, "name": "奥兰多奥特莱斯", "en": "Orlando Premium Outlets", "lat": 28.4967, "lng": -81.4577, "icon": "🛍️", "color": "#99ccff", "search": "Orlando Premium Outlets", "price": "免费", "hours": "10:00 - 22:00", "desc": "购物好去处，有很多品牌折扣。提前了解优惠信息。", "tags": ["必去", "购物"], "time": "傍晚", "photo_spots": ["📸 在奥特莱斯标志前拍照", "📸 与购物袋合影"], "foods": ["🍔 汉堡（$10）", "🍟 薯条（$6）"]}, {"id": "orlando_international_airport", "day": 5, "num": 4, "name": "奥兰多国际机场", "en": "Orlando International Airport", "lat": 28.4293, "lng": -81.3089, "icon": "✈️", "color": "#4a5d52", "search": "Orlando International Airport", "price": "免费", "hours": "24h", "desc": "办理登机手续，结束愉快旅程。提前到达机场。", "tags": ["交通"], "time": "晚上", "photo_spots": [], "foods": []}, {"id": "universal_harry_potter_area", "day": 1, "num": 3, "name": "哈利波特园区", "en": "The Wizarding World of Harry Potter", "lat": 28.4755, "lng": -81.4672, "icon": "🧙", "color": "#ff9999", "search": "The Wizarding World of Harry Potter", "price": "包含在环球影城门票内", "hours": "与环球影城一致", "desc": "还原魔法世界，霍格沃茨城堡超逼真。提前购买魔杖，体验互动魔法。", "tags": ["必看", "亲子"], "time": "中午", "photo_spots": ["📸 在霍格沃茨城堡前拍照", "📸 与魔法生物合影"], "foods": ["🍺 黄油啤酒（$10）", "🧁 魔法蛋糕（$8）"]}, {"id": "disney_fantasyland", "day": 3, "num": 3, "name": "迪士尼梦幻世界", "en": "Fantasyland", "lat": 28.4201, "lng": -81.5822, "icon": "🌈", "color": "#ffff99", "search": "Fantasyland", "price": "包含在魔法王国门票内", "hours": "与魔法王国一致", "desc": "充满童话色彩，旋转木马很浪漫。提前排队玩热门项目。", "tags": ["必去", "亲子"], "time": "中午", "photo_spots": ["📸 在旋转木马前拍照", "📸 与童话人物合影"], "foods": ["🍭 棒棒糖（$6）", "🍦 冰淇淋（$5）"]}, {"id": "universal_spiderman_ride", "day": 1, "num": 4, "name": "蜘蛛侠过山车", "en": "The Amazing Adventures of Spider - Man", "lat": 28.479, "lng": -81.4636, "icon": "🕷️", "color": "#ff9999", "search": "The Amazing Adventures of Spider - Man", "price": "包含在冒险岛门票内", "hours": "与冒险岛一致", "desc": "超刺激的过山车体验，3D 效果逼真。使用快速通行证节省时间。", "tags": ["必看", "亲子"], "time": "下午", "photo_spots": ["📸 在蜘蛛侠标志前拍照", "📸 与蜘蛛侠人偶合影"], "foods": ["🌭 热狗（$8）", "🍟 薯条（$6）"]}, {"id": "disney_star_wars_area", "day": 4, "num": 3, "name": "迪士尼星球大战园区", "en": "Star Wars: Galaxy's Edge", "lat": 28.3792, "lng": -81.5587, "icon": "🚀", "color": "#99ff99", "search": "Star Wars: Galaxy's Edge", "price": "包含在好莱坞影城门票内", "hours": "与好莱坞影城一致", "desc": "沉浸式体验星球大战世界，千年隼飞行很有趣。提前预约体验项目。", "tags": ["必去", "亲子"], "time": "中午", "photo_spots": ["📸 在千年隼飞船前拍照", "📸 与星球大战角色合影"], "foods": ["🍔 汉堡（$12）", "🍟 薯条（$6）"]}, {"id": "universal_minion_area", "day": 2, "num": 3, "name": "小黄人园区", "en": "Despicable Me Minion Mayhem", "lat": 28.474, "lng": -81.4662, "icon": "🤡", "color": "#ff9999", "search": "Despicable Me Minion Mayhem", "price": "包含在环球影城门票内", "hours": "与环球影城一致", "desc": "可爱的小黄人主题区，互动项目多。适合亲子游玩。", "tags": ["必看", "亲子"], "time": "中午", "photo_spots": ["📸 在小黄人雕像前拍照", "📸 与小黄人合影"], "foods": ["🍦 小黄人冰淇淋（$8）", "🍿 爆米花（$6）"]}, {"id": "disney_toy_story_area", "day": 3, "num": 4, "name": "迪士尼玩具总动员园区", "en": "Toy Story Land", "lat": 28.4198, "lng": -81.5819, "icon": "🧸", "color": "#ffff99", "search": "Toy Story Land", "price": "包含在魔法王国门票内", "hours": "与魔法王国一致", "desc": "玩具主题园区，游乐设施适合小朋友。提前带好相机拍照。", "tags": ["必去", "亲子"], "time": "下午", "photo_spots": ["📸 在胡迪牛仔嘉年华前拍照", "📸 与玩具人物合影"], "foods": ["🍭 棉花糖（$6）", "🍦 冰淇淋（$5）"]}, {"id": "universal_jurassic_park", "day": 2, "num": 4, "name": "侏罗纪公园", "en": "Jurassic Park River Adventure", "lat": 28.4795, "lng": -81.463, "icon": "🦖", "color": "#ff9999", "search": "Jurassic Park River Adventure", "price": "包含在冒险岛门票内", "hours": "与冒险岛一致", "desc": "体验恐龙世界，激流勇进很刺激。穿好雨衣。", "tags": ["必看", "亲子"], "time": "下午", "photo_spots": ["📸 在恐龙雕塑前拍照", "📸 与恐龙人偶合影"], "foods": ["🌭 热狗（$8）", "🍟 薯条（$6）"]}, {"id": "disney_its_a_small_world", "day": 3, "num": 5, "name": "小小世界", "en": "It's a Small World", "lat": 28.4203, "lng": -81.5825, "icon": "🌍", "color": "#ffff99", "search": "It's a Small World", "price": "包含在魔法王国门票内", "hours": "与魔法王国一致", "desc": "温馨的乘船游览项目，感受世界文化。适合全家一起。", "tags": ["必去", "亲子"], "time": "傍晚", "photo_spots": ["📸 在小小世界建筑前拍照", "📸 与各国娃娃合影"], "foods": ["🍭 棒棒糖（$6）", "🍦 冰淇淋（$5）"]}, {"id": "p1781501865616", "day": 1, "num": 4, "name": "Wizarding World of Harry Potter", "name_cn": "Wizarding World of Harry Potter", "en": "", "lat": 28.47987, "lng": -81.46987, "icon": "📍", "color": "#ff9999", "desc": "", "tags": [], "time": ""}];
 const DAYS = {"1": {"color": "#ff9999", "title": "Day 1 · 环球初体验", "where": "📍 Universal 周边住宿区", "tip": "💡 提前到达园区，领取快速通行证。", "hotel": {"name_cn": "Loews Royal Pacific Resort 太平洋皇家度假村", "name_en": "Loews Royal Pacific Resort at Universal", "address": "6300 Hollywood Way, Orlando, FL 32819", "price": "¥3200-5000/晚", "parking": "¥200/晚（住客自停）", "highlights": "Universal 资产酒店 · 送 Unlimited Express Pass(¥1500 价值/人/天) · 园区步行/船 10 分钟", "url": "https://www.universalorlando.com/web/en/us/places-to-stay/loews-royal-pacific-resort"}}, "2": {"color": "#ffcc99", "title": "Day 2 · 环球深度游", "where": "📍 Universal 周边住宿区", "tip": "💡 利用快速通行证优先玩热门项目。", "hotel": {"name_cn": "Loews Royal Pacific Resort", "name_en": "Loews Royal Pacific Resort", "address": "同上", "price": "¥3200-5000/晚", "parking": "¥200/晚", "highlights": "Day2 Universal Studios Florida 同样 Express Pass 直通"}}, "3": {"color": "#ffff99", "title": "Day 3 · 迪士尼魔法开启", "where": "📍 Disney 周边住宿区", "tip": "💡 提前下载 Disney 官方 app，查看演出时间。", "hotel": {"name_cn": "Disney's Polynesian Village Resort 迪士尼波利尼西亚村", "name_en": "Disney's Polynesian Village Resort", "address": "1600 Seven Seas Dr, Lake Buena Vista, FL", "price": "¥4500-8500/晚", "parking": "¥180/晚", "highlights": "Magic Kingdom 园区免费单轨电车直达 · Tiki 主题 · 私人沙滩看烟花", "url": "https://disneyworld.disney.go.com/resorts/polynesian-resort/"}}, "4": {"color": "#99ff99", "title": "Day 4 · 迪士尼欢乐继续", "where": "📍 Disney 周边住宿区", "tip": "💡 参加园区互动活动，有惊喜礼品。", "hotel": {"name_cn": "Disney's Polynesian Village Resort", "name_en": "Disney's Polynesian Village Resort", "address": "同上", "price": "¥4500-8500/晚", "parking": "¥180/晚", "highlights": "EPCOT 单轨电车 20 分钟 · 不必换酒店"}}, "5": {"color": "#99ccff", "title": "Day 5 · 美好返程", "where": "📍 机场附近住宿区", "tip": "💡 提前整理行李，办理退房。", "hotel": {"name_cn": "Disney's Polynesian Village Resort", "name_en": "Disney's Polynesian Village Resort", "address": "同上", "price": "¥4500-8500/晚", "parking": "¥180/晚", "highlights": "Hollywood Studios Skyliner 缆车 15 分钟，最后一天回程方便"}}};
 const META = {"title": "🎢 奥兰多 5 天主题乐园之旅", "title_short": "奥兰多主题乐园游", "subtitle": "Orlando Theme Park Adventure", "eyebrow": "ORLANDO · LIVEMAP · 2026", "header_emoji": "🎢", "color_scheme": "warm", "currency": "USD", "map_center": [28.4722, -81.4648], "map_zoom": 10, "where_summary": "奥兰多国际机场进/出", "all_tip": "🎯 主题定调：这是一场五园通关的主题乐园马拉松——2 园 Universal 的哈利波特双园 + 3 园 Disney 的迪士尼三宇宙，每天换一个童话世界。你不是来观光，是来成为故事里的角色。\n\n🎬 节奏递进：Day1-2 Universal 哈利波特(浪漫开场) → Day3 Magic Kingdom(童年回忆) → Day4 EPCOT(未来与世界) → Day5 Hollywood Studios(星战压轴)。叙事弧线从地球扩展到宇宙。\n\n🗺️ 路线设计：建议住园区酒店——提前 30-60 分钟入园冲热门项目是最大特权。Universal 资产酒店还送 Express Pass(每个项目省 2h+ 排队)。Day1-2 住 Universal 区，Day3-5 搬到 Disney 区(开车 15 分钟)。\n\n💡 实用建议：MCO 机场租车 ¥430/天。Genie+ 闪电通道(¥250/人/天)早 7am 开抢。哈利波特 Hogwarts Express 需双园票才能坐。下午 1-4 点最热建议午睡。", "stats": [{"num": "5", "label": "天数", "hint": "DAYS"}, {"num": "20", "label": "景点", "hint": "POI"}, {"num": "$1K - $2K", "label": "预计花费/人", "hint": "BUDGET / PERSON", "tooltip": "不含国际机票，含食宿门票当地交通"}, {"num": "租车", "label": "交通方式", "hint": "TRANSPORT", "tooltip": "推荐主要交通方式"}], "highlight_title": "🔥 奥兰多游玩独门绝技", "highlight_items": ["<b>快速通行证</b>（提前购买快速通行证，节省排队时间）", "<b>园区美食</b>（品尝园区特色美食，如火鸡腿）", "<b>夜间巡游</b>（观看精彩的夜间巡游表演）", "<b>提前规划</b>（提前规划好游玩路线，提高效率）"], "warning_title": "⚠️ 安全/礼仪/避坑", "warning_text": "注意遵守园区规定，提前预订门票和快速通行证，避免耽误行程。", "footer": "ORLANDO · 开启梦幻乐园之旅 · 2026", "total_days": 5, "accent": "#c2542e", "accent_bg": "rgba(232, 168, 94, 0.18)", "text_dark": "#3a2818", "text_mid": "#7a5a3a"};
 const ALL_TIP = META.all_tip;
@@ -522,9 +502,9 @@ const ORIG_CURRENCY = META.currency || 'USD';
 // ============ INIT LEAFLET ============
 const map = L.map('map', { center: META.map_center, zoom: META.map_zoom || 10, scrollWheelZoom: true });
 const TILES = {
-  voyager: L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-    attribution: '© <a href="https://openstreetmap.org/">OSM</a> · © <a href="https://carto.com/">CARTO</a>',
-    subdomains: 'abcd', maxZoom: 19,
+  voyager: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 贡献者',
+    maxZoom: 19,
   }),
   topo: L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
     attribution: '© <a href="https://opentopomap.org/">OpenTopoMap</a> (CC-BY-SA) · © OSM',
@@ -547,7 +527,7 @@ let currentTile = TILES.voyager.addTo(map);
   const wrap = document.getElementById('mapWrap') || document.querySelector('.map-wrap');
   const hint = document.createElement('div');
   hint.className = 'map-gesture-hint';
-  hint.textContent = '\uD83D\uDC46 \u5355\u6307\u6ED1\u52A8\u6D4F\u89C8\u9875\u9762 \u00B7 \u53CC\u6307\u62D6\u52A8 / \u7F29\u653E\u5730\u56FE';
+  hint.textContent = '👆 单指滑动浏览页面 · 双指拖动 / 缩放地图';
   if (wrap) wrap.appendChild(hint);
   const container = map.getContainer();
   container.addEventListener('touchstart', (e) => {
@@ -559,6 +539,7 @@ let currentTile = TILES.voyager.addTo(map);
   setTimeout(() => { if (hint) hint.style.opacity = '0'; }, 4500);
 })();
 
+// 视口变化时重算地图尺寸，避免一屏自适应后出现灰块
 let _resizeTimer;
 window.addEventListener('resize', () => {
   clearTimeout(_resizeTimer);
@@ -694,7 +675,7 @@ const dayFlags = {};
 Object.keys(DAYS).map(Number).sort((a, b) => a - b).forEach(d => {
   const pts = POIs.filter(p => p.day === d).sort((a, b) => a.num - b.num);
   if (!pts.length) return;
-  const mid = pts[Math.floor(pts.length / 2)];
+  const mid = pts[Math.floor(pts.length / 2)];           // 取当天路线中段的点，沿线分散不挤一团
   const color = (DAYS[d] || {}).color || '#888';
   const icon = L.divIcon({
     className: 'day-flag-marker',
@@ -711,24 +692,6 @@ Object.keys(DAYS).map(Number).sort((a, b) => a - b).forEach(d => {
 });
 
 // ============ 路段车程小胶囊（单日视图显示在两点之间）============
-// Haversine 公式：算两个经纬度之间的直线距离（km）
-function haversineKm(lat1, lng1, lat2, lng2) {
-  const R = 6371, toRad = d => d * Math.PI / 180;
-  const dLat = toRad(lat2 - lat1), dLng = toRad(lng2 - lng1);
-  const a = Math.sin(dLat/2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng/2) ** 2;
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-function renderDistance(km) {
-  const realKm = km * 1.3;
-  const walkMin = Math.round(realKm / 5 * 60);
-  const driveMin = Math.round(realKm / (realKm < 30 ? 40 : 80) * 60);
-  const distStr = realKm < 1 ? `${Math.round(realKm * 1000)} m` : `${realKm.toFixed(1)} km`;
-  let modes = '';
-  if (realKm < 1.5) modes = `🚶 ${walkMin} min`;
-  else if (realKm < 5) modes = `🚶 ${walkMin} min <span class="dot-sep">·</span> 🚕 ${driveMin} min`;
-  else modes = `🚕 ${driveMin} min`;
-  return `<div class="day-route-distance">${distStr} <span class="dot-sep">·</span> ${modes}</div>`;
-}
 function segLabelText(km) {
   const realKm = km * 1.3;
   const driveMin = Math.round(realKm / (realKm < 30 ? 40 : 80) * 60);
@@ -831,43 +794,64 @@ async function fetchImagesMultiSource(poi, max = 4) {
   imgCache[poi.id] = final;
   return final;
 }
-window.openLightbox = function(url) { document.getElementById('lightboxImg').src = url; document.getElementById('lightbox').classList.add('show'); };
+window._lbImages = [];
+window._lbIdx = 0;
+window.openLightbox = function(url) {
+  // 用当前 POI 的全部图片做 lightbox 集合
+  const allImgs = Array.from(document.querySelectorAll('.poi-hero-cell img')).map(i => i.src);
+  window._lbImages = allImgs.length ? allImgs : [url];
+  window._lbIdx = Math.max(0, window._lbImages.indexOf(url));
+  if (window._lbIdx < 0) { window._lbImages = [url]; window._lbIdx = 0; }
+  showLightbox();
+};
+function showLightbox() {
+  document.getElementById('lightboxImg').src = window._lbImages[window._lbIdx];
+  document.getElementById('lightbox').classList.add('show');
+  // 渲染 dots
+  const dots = window._lbImages.map((_, i) =>
+    `<span class="lightbox-dot${i === window._lbIdx ? ' active' : ''}" onclick="window._lbIdx=${i};showLightbox();"></span>`
+  ).join('');
+  document.getElementById('lightboxDots').innerHTML = dots;
+  // 按钮状态
+  document.querySelector('.lightbox-prev').disabled = window._lbIdx <= 0;
+  document.querySelector('.lightbox-next').disabled = window._lbIdx >= window._lbImages.length - 1;
+}
+window.navLightbox = function(delta) {
+  const newIdx = window._lbIdx + delta;
+  if (newIdx < 0 || newIdx >= window._lbImages.length) return;
+  window._lbIdx = newIdx;
+  showLightbox();
+};
 window.closeLightbox = function() { document.getElementById('lightbox').classList.remove('show'); };
 
-// 打卡点缩略图渲染（每个点搜 1 张小图）
-async function renderPhotoSpots(poi) {
+// 打卡点（纯文字 + Google 图片搜索跳转）
+function renderPhotoSpots(poi) {
   const container = document.getElementById('pdPhotoSpots');
-  // 兼容 string 数组 + {text,query} 对象数组
   const spots = poi.photo_spots.map(s => typeof s === 'string' ? { text: s, query: null } : s);
-  // 先占位（loading）
-  container.innerHTML = spots.map((s, i) => {
-    const gImg = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(s.query || (poi.en + ' ' + s.text.replace(/^📸\s*/, '').slice(0, 25)))}`;
-    return `<div class="spot-card" data-idx="${i}">
-      <div class="spot-thumb loading"></div>
-      <div class="spot-body"><div class="spot-text">${s.text}</div><a class="spot-more" href="${gImg}" target="_blank" onclick="event.stopPropagation();">🔍 搜更多</a></div>
-    </div>`;
+  container.innerHTML = spots.map(s => {
+    const q = s.query || (poi.en + ' ' + s.text.replace(/^📸\s*/, '').slice(0, 25));
+    const gImg = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(q)}`;
+    return `<div class="spot-card"><div class="spot-text">${s.text}</div><a class="spot-more" href="${gImg}" target="_blank" onclick="event.stopPropagation();">🔍 搜图</a></div>`;
   }).join('');
-  // 异步逐个加载缩略图
-  for (let i = 0; i < spots.length; i++) {
-    const s = spots[i];
-    // 提取关键词：优先用 query，否则从中文 text 抠
-    const stripped = s.text.replace(/^📸\s*/, '').replace(/[（(].*?[）)]/g, '').trim();
-    const q = s.query || `${poi.en} ${stripped}`;
-    try {
-      let imgs = await fetchWikipediaImages(q, 1);
-      if (!imgs.length) imgs = await fetchCommonsImages(q, 1);
-      const card = container.querySelector(`[data-idx="${i}"]`);
-      if (!card) continue;
-      const thumbEl = card.querySelector('.spot-thumb');
-      if (imgs[0]) {
-        const url = imgs[0].replace(/"/g, '&quot;');
-        thumbEl.outerHTML = `<img class="spot-thumb" src="${url}" loading="lazy" onclick="openLightbox('${url}'); event.stopPropagation();" onerror="this.outerHTML='<div class=\\'spot-thumb empty\\'>${poi.icon}</div>'">`;
-      } else {
-        thumbEl.className = 'spot-thumb empty';
-        thumbEl.innerHTML = poi.icon;
-      }
-    } catch (e) { /* skip */ }
-  }
+}
+
+// 美食列表（每项 Google Maps 跳转）
+function renderFoods(poi) {
+  const container = document.getElementById('pdFoods');
+  const cityHint = (poi.search || poi.en || '').split(/[\s,]/)[0]; // 取主关键词作位置参考
+  container.innerHTML = poi.foods.map(f => {
+    // 抽出餐厅名（多在「」/『』之间或开头一段）
+    let name = f.replace(/^[🍡🍜🍣🍵🍢🍰🍦🥩🥪🍤🥩🍷🍕🍺☕🍔🍱🍣🥟🥗🥨🍩🥯🍴🍝🥢🐟🦀🦪🍇🥃🍫🍳🍻🍂🌮🥙🍞🧀🧊🌭🥒🥢🍙🍡🥃]+\s*/, '').replace(/[（(].*$/, '').trim();
+    // 去掉价格（$20 / ¥80 / RMB 等），避免污染地图搜索
+    name = name.replace(/[$¥￥]\s?\d[\d,.\-–~]*\+?/g, '').replace(/\b(RMB|USD|JPY|EUR|KRW)\b/gi, '').trim();
+    // 店名以拉丁字母开头时，去掉后面的中文用途/描述，只留店名
+    if (/^[^一-鿿]*[A-Za-z]/.test(name)) name = name.replace(/\s*[一-鿿].*$/, '').trim();
+    const m = name.match(/[「『](.+?)[」』]/);
+    if (m) name = m[1];
+    const query = `${name} ${cityHint}`.trim();
+    const gmaps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+    return `<a class="food-link" href="${gmaps}" target="_blank" onclick="event.stopPropagation();"><span class="food-text">${f}</span><span class="food-pin">📍</span></a>`;
+  }).join('');
 }
 
 // ============ INTERACTION ============
@@ -891,6 +875,7 @@ function filterPOIs() {
     else if (String(poi.day) === currentDay) { el.style.opacity = '1'; el.style.pointerEvents = ''; el.style.zIndex = '500'; }
     else { el.style.opacity = '0'; el.style.pointerEvents = 'none'; el.style.zIndex = '100'; }
   });
+  // 总览模式只显示每天的旗标；进入某天则隐藏旗标
   if (typeof dayFlags !== 'undefined') {
     Object.values(dayFlags).forEach(fm => {
       const el = fm.getElement(); if (!el) return;
@@ -940,13 +925,19 @@ function renderDayOverview() {
         <div style="font-size: 11px; color: #c73620; font-weight: 700; margin-bottom: 4px;">${META.warning_title}</div>
         <div style="font-size: 11px; color: ${META.text_dark}; line-height: 1.55;">${META.warning_text}</div>
       </div>
+      ${renderPretrip(META.pretrip)}
+      <button class="gpx-export" onclick="exportGPX()">⬇️ 导出 GPX（导入 Google My Maps / Garmin / 离线地图）</button>
     `;
   } else {
     const d = DAYS[currentDay];
     const points = POIs.filter(p => p.day == currentDay).sort((a, b) => a.num - b.num);
     const listItems = points.map((p, i) => {
       let liHtml = `<li onclick="showDetailById('${p.id}')"><span class="route-num">${p.num}</span><span class="route-icon">${p.icon}</span><div class="route-info"><div class="route-name">${p.name}</div><div class="route-time">${p.time}</div></div></li>`;
-      if (i < points.length - 1) { liHtml += renderDistance(haversineKm(p.lat, p.lng, points[i+1].lat, points[i+1].lng)); }
+      // 在每个 POI 之后插入到下一个 POI 的距离
+      if (i < points.length - 1) {
+        const dist = haversineKm(p.lat, p.lng, points[i+1].lat, points[i+1].lng);
+        liHtml += renderDistance(dist);
+      }
       return liHtml;
     }).join('');
     overview.innerHTML = `
@@ -958,10 +949,101 @@ function renderDayOverview() {
       </div>
       <ul class="day-route-list">${listItems}</ul>
       <div class="day-tips">${d.tip}</div>
+      ${d.plan_b ? `<div class="planb-card"><b style="color:#2d5f8a;">🌧️ Plan B</b><br>${d.plan_b}</div>` : ''}
       ${renderHotel(d.hotel)}
     `;
   }
 }
+
+// 智能默认建议游玩时间（按 tag/icon 推断）
+function getDefaultDuration(poi) {
+  const tags = poi.tags || [];
+  const icon = poi.icon || '';
+  if (icon === '✈️') return '— 抵达/离港';
+  if (icon === '🚄') return '— 路过/换乘';
+  if (tags.includes('必看') || tags.includes('地标') || tags.includes('震撼')) return '1-1.5 小时';
+  if (tags.includes('米其林')) return '2-3 小时';
+  if (tags.includes('美食')) return '1-1.5 小时';
+  if (tags.includes('小吃')) return '30 分钟';
+  if (tags.includes('寺庙') || tags.includes('神社')) return '30-45 分钟';
+  if (tags.includes('观景') || tags.includes('夜景')) return '20-30 分钟';
+  if (tags.includes('自然') || tags.includes('竹林')) return '30-60 分钟';
+  if (tags.includes('海滩')) return '1-3 小时';
+  if (tags.includes('野生动物')) return '1-3 小时';
+  if (tags.includes('火山') || tags.includes('地热') || tags.includes('温泉')) return '1-1.5 小时';
+  if (tags.includes('峡谷') || tags.includes('湖泊')) return '1 小时';
+  if (tags.includes('瀑布')) return '20-30 分钟';
+  if (tags.includes('体验') || tags.includes('传统')) return '半天';
+  if (tags.includes('观星')) return '4-6 小时';
+  if (tags.includes('夜潜') || tags.includes('浮潜')) return '2-3 小时';
+  if (tags.includes('徒步') || tags.includes('独家') || tags.includes('冒险')) return '2-4 小时';
+  if (tags.includes('小镇')) return '1 小时';
+  return '约 1 小时';
+}
+
+// all_tip 智能格式化：分段卡片 + 关键词高亮
+function enhanceText(text) {
+  return text
+    .replace(/「(.+?)」/g, '<b class="hl-quote">「$1」</b>')
+    .replace(/『(.+?)』/g, '<b class="hl-quote">「$1」</b>')
+    .replace(/\bDay\s*(\d+(?:[-~]\d+)?)/g, '<span class="hl-day">Day $1</span>')
+    .replace(/([¥$€£₩฿])\s*([\d,]+(?:[-~][\d,]+)?(?:K|k)?)/g, '<b class="hl-price">$1$2</b>')
+    .replace(/(\d+)\s*(月|点|天|分钟|小时|公里|km|m\b|h\b)/g, '<b class="hl-num">$1$2</b>')
+    .replace(/(早\s*\d+\s*点|清晨|傍晚|凌晨|午夜)/g, '<span class="hl-time">$1</span>');
+}
+function formatAllTip(text) {
+  const sections = text.split(/\n\n+/).filter(s => s.trim());
+  return sections.map(s => {
+    s = s.trim();
+    const m = s.match(/^([\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2700}-\u{27BF}\u{FE0F}]+)\s*(.+?)[：:]\s*([\s\S]*)$/u);
+    if (m) {
+      return `<div class="tip-section"><div class="tip-section-head"><span class="tip-emoji">${m[1]}</span><span>${m[2]}</span></div><div class="tip-body">${enhanceText(m[3])}</div></div>`;
+    }
+    return `<div class="tip-section"><div class="tip-body">${enhanceText(s)}</div></div>`;
+  }).join('');
+}
+
+function renderPretrip(p) {
+  if (!p) return '';
+  const rows = [];
+  if (p.visa) rows.push(`<div class="pretrip-row"><span class="pretrip-label">🛂 签证</span><span>${p.visa}</span></div>`);
+  if (p.voltage) rows.push(`<div class="pretrip-row"><span class="pretrip-label">🔌 电压</span><span>${p.voltage}</span></div>`);
+  if (p.sim) rows.push(`<div class="pretrip-row"><span class="pretrip-label">📱 网络</span><span>${p.sim}</span></div>`);
+  if (p.currency) rows.push(`<div class="pretrip-row"><span class="pretrip-label">💴 换汇</span><span>${p.currency}</span></div>`);
+  if (p.tipping) rows.push(`<div class="pretrip-row"><span class="pretrip-label">💵 小费</span><span>${p.tipping}</span></div>`);
+  if (p.emergency) rows.push(`<div class="pretrip-row"><span class="pretrip-label">🚨 急救</span><span>${p.emergency}</span></div>`);
+  if (!rows.length) return '';
+  return `<div class="pretrip-card"><div class="pretrip-title">✈️ 出行前必看</div>${rows.join('')}</div>`;
+}
+
+// GPX 导出：生成所有 POI + 每天路线
+window.exportGPX = function() {
+  const sorted = [...POIs].sort((a, b) => a.day === b.day ? a.num - b.num : a.day - b.day);
+  let gpx = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="LiveMap" xmlns="http://www.topografix.com/GPX/1/1">\n`;
+  gpx += `  <metadata>\n    <name>${META.title_short || 'LiveMap Trip'}</name>\n    <desc>Generated by LiveMap</desc>\n  </metadata>\n`;
+  // 每个 POI 一个 waypoint
+  sorted.forEach(p => {
+    gpx += `  <wpt lat="${p.lat}" lon="${p.lng}">\n    <name>Day${p.day}.${p.num} ${p.icon} ${p.name}</name>\n    <desc>${(p.desc||'').replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'})[c])}</desc>\n    <type>${p.tags?.[0]||'POI'}</type>\n  </wpt>\n`;
+  });
+  // 每天一条 track
+  for (let d = 1; d <= TOTAL_DAYS; d++) {
+    const points = POIs.filter(p => p.day === d).sort((a, b) => a.num - b.num);
+    if (points.length < 2) continue;
+    gpx += `  <trk>\n    <name>Day ${d} · ${DAYS[d].title}</name>\n    <trkseg>\n`;
+    points.forEach(p => { gpx += `      <trkpt lat="${p.lat}" lon="${p.lng}"><name>${p.name}</name></trkpt>\n`; });
+    gpx += `    </trkseg>\n  </trk>\n`;
+  }
+  gpx += `</gpx>`;
+  const blob = new Blob([gpx], { type: 'application/gpx+xml' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${(META.title_short || 'livemap').replace(/[^\w]/g, '_')}.gpx`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+};
 
 function renderHotel(h) {
   if (!h || !h.name_cn) {
@@ -989,12 +1071,53 @@ function renderHotel(h) {
   `;
 }
 
+// Haversine 公式：算两个经纬度之间的直线距离（km）
+function haversineKm(lat1, lng1, lat2, lng2) {
+  const R = 6371, toRad = d => d * Math.PI / 180;
+  const dLat = toRad(lat2 - lat1), dLng = toRad(lng2 - lng1);
+  const a = Math.sin(dLat/2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng/2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+function renderDistance(km) {
+  // 直线 × 1.3 ≈ 路径距离
+  const realKm = km * 1.3;
+  const walkMin = Math.round(realKm / 5 * 60);   // 步行 5km/h
+  const driveMin = Math.round(realKm / (realKm < 30 ? 40 : 80) * 60); // 城市平均 30km/h
+  const distStr = realKm < 1 ? `${Math.round(realKm * 1000)} m` : `${realKm.toFixed(1)} km`;
+  let modes = '';
+  if (realKm < 1.5) modes = `🚶 ${walkMin} min`;
+  else if (realKm < 5) modes = `🚶 ${walkMin} min <span class="dot-sep">·</span> 🚕 ${driveMin} min`;
+  else modes = `🚕 ${driveMin} min`;
+  return `<div class="day-route-distance">${distStr} <span class="dot-sep">·</span> ${modes}</div>`;
+}
+
 function backToAll() {
   document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
   document.querySelector('.tab.all').classList.add('active');
   currentDay = 'all';
   filterPOIs(); renderDayOverview(); closeDetail();
 }
+
+// POI 上一个/下一个导航
+window.navPoi = function(delta) {
+  const list = window._navPoiList || [];
+  const idx = (window._navPoiIdx || 0) + delta;
+  if (idx < 0 || idx >= list.length) return;
+  showDetail(list[idx]);
+};
+
+// 键盘 ← → 切换
+document.addEventListener('keydown', (e) => {
+  if (document.getElementById('lightbox').classList.contains('show')) {
+    if (e.key === 'ArrowLeft') navLightbox(-1);
+    if (e.key === 'ArrowRight') navLightbox(1);
+    if (e.key === 'Escape') closeLightbox();
+  } else if (document.getElementById('poiDetail').classList.contains('show')) {
+    if (e.key === 'ArrowLeft') navPoi(-1);
+    if (e.key === 'ArrowRight') navPoi(1);
+    if (e.key === 'Escape') closeDetail();
+  }
+});
 
 async function showDetail(p) {
   currentDetailId = p.id;
@@ -1015,6 +1138,7 @@ async function showDetail(p) {
   if (p.price) priceEl.innerHTML = renderPriceWithRMB(p.price, ORIG_CURRENCY);
   else priceEl.textContent = '—';
   document.getElementById('pdHours').textContent = p.hours || '—';
+  document.getElementById('pdDuration').textContent = p.duration || getDefaultDuration(p);
 
   const meta = document.getElementById('pdMeta'); meta.innerHTML = '';
   const dayChip = document.createElement('span'); dayChip.className = 'meta-chip day';
@@ -1030,24 +1154,23 @@ async function showDetail(p) {
   const photoSection = document.getElementById('pdPhotoSection');
   if (p.photo_spots?.length) { photoSection.style.display = 'block'; renderPhotoSpots(p); } else photoSection.style.display = 'none';
   const foodSection = document.getElementById('pdFoodSection');
-  if (p.foods?.length) { foodSection.style.display = 'block'; if (window.renderFoods) window.renderFoods(p); else document.getElementById('pdFoods').innerHTML = p.foods.map(f => `<li>${f}</li>`).join(''); } else foodSection.style.display = 'none';
+  if (p.foods?.length) { foodSection.style.display = 'block'; renderFoods(p); } else foodSection.style.display = 'none';
   const michelinSection = document.getElementById('pdMichelinSection');
   if (p.michelin?.length) { michelinSection.style.display = 'block'; document.getElementById('pdMichelin').innerHTML = p.michelin.map(m => `<li>${m}</li>`).join(''); } else michelinSection.style.display = 'none';
   const avoidSection = document.getElementById('pdAvoidSection');
   if (p.avoid?.length) { avoidSection.style.display = 'block'; document.getElementById('pdAvoid').innerHTML = p.avoid.map(a => `<li>${a}</li>`).join(''); } else avoidSection.style.display = 'none';
 
   document.getElementById('pdGmaps').href = `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
-  // POI 上下导航
-  const allPois = POIs.filter(x => typeof currentDay === 'undefined' || currentDay === 'all' || String(x.day) === String(currentDay))
+  // 更新上一个/下一个按钮状态
+  const allPois = POIs.filter(x => currentDay === 'all' || String(x.day) === String(currentDay))
     .sort((a, b) => a.day === b.day ? a.num - b.num : a.day - b.day);
-  const _idx = allPois.findIndex(x => x.id === p.id);
-  const _cnt = document.getElementById('poiCounter');
-  if (_cnt) _cnt.textContent = `${_idx + 1} / ${allPois.length}`;
-  const _prev = document.getElementById('prevPoiBtn');
-  const _next = document.getElementById('nextPoiBtn');
-  if (_prev) _prev.disabled = _idx <= 0;
-  if (_next) _next.disabled = _idx >= allPois.length - 1;
-  window._navPoiList = allPois; window._navPoiIdx = _idx;
+  const idx = allPois.findIndex(x => x.id === p.id);
+  document.getElementById('poiCounter').textContent = `${idx + 1} / ${allPois.length}`;
+  document.getElementById('prevPoiBtn').disabled = idx <= 0;
+  document.getElementById('nextPoiBtn').disabled = idx >= allPois.length - 1;
+  window._navPoiList = allPois;
+  window._navPoiIdx = idx;
+
   document.querySelectorAll('.poi-pin').forEach(el => el.classList.remove('active'));
   const pinEl = document.querySelector(`.poi-pin[data-id="${p.id}"]`);
   if (pinEl) pinEl.classList.add('active');
@@ -1086,129 +1209,17 @@ function closeDetail() {
 
 filterPOIs(); renderDayOverview();
 
-
-// L: 纯文字 photo_spots + Google Maps foods
-function _renderPhotoSpotsTextOnly(poi) {
-  const container = document.getElementById('pdPhotoSpots');
-  const spots = poi.photo_spots.map(s => typeof s === 'string' ? { text: s, query: null } : s);
-  container.innerHTML = spots.map(s => {
-    const q = s.query || (poi.en + ' ' + s.text.replace(/^📸\s*/, '').slice(0, 25));
-    const gImg = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(q)}`;
-    return `<div class="spot-card"><div class="spot-text">${s.text}</div><a class="spot-more" href="${gImg}" target="_blank" onclick="event.stopPropagation();">🔍 搜图</a></div>`;
-  }).join('');
-}
-window.renderFoods = function(poi) {
-  const container = document.getElementById('pdFoods');
-  const cityHint = (poi.search || poi.en || '').split(/[\s,]/)[0];
-  container.innerHTML = poi.foods.map(f => {
-    let name = f.replace(/^[🍡🍜🍣🍵🍢🍰🍦🥩🥪🍤🍷🍕🍺☕🍔🍱🥟🥗🥨🍩🥯🍴🍝🥢🐟🦀🦪🍇🥃🍫🍳🍻🌮🥙🍞🧀🧊🌭🥒🍙]+\s*/, '').replace(/[（(].*$/, '').trim();
-    // 去掉价格（$20 / ¥80 / RMB 等），避免污染地图搜索
-    name = name.replace(/[$¥￥]\s?\d[\d,.\-–~]*\+?/g, '').replace(/\b(RMB|USD|JPY|EUR|KRW)\b/gi, '').trim();
-    // 店名以拉丁字母开头时，去掉后面的中文用途/描述，只留店名
-    if (/^[^一-鿿]*[A-Za-z]/.test(name)) name = name.replace(/\s*[一-鿿].*$/, '').trim();
-    const m = name.match(/[「『](.+?)[」』]/);
-    if (m) name = m[1];
-    const query = `${name} ${cityHint}`.trim();
-    const gmaps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
-    return `<a class="food-link" href="${gmaps}" target="_blank" onclick="event.stopPropagation();"><span class="food-text">${f}</span><span class="food-pin">📍</span></a>`;
-  }).join('');
-}
-// 覆盖原 renderPhotoSpots
-window.renderPhotoSpots = _renderPhotoSpotsTextOnly;
-// (旧 L observer 已移除)
-
-
-
-// M: all_tip 智能格式化（分段+高亮）
-function enhanceText(text) {
-  return text
-    .replace(/「(.+?)」/g, '<b class="hl-quote">「$1」</b>')
-    .replace(/『(.+?)』/g, '<b class="hl-quote">「$1」</b>')
-    .replace(/\bDay\s*(\d+(?:[-~]\d+)?)/g, '<span class="hl-day">Day $1</span>')
-    .replace(/([¥$€£₩฿])\s*([\d,]+(?:[-~][\d,]+)?(?:K|k)?)/g, '<b class="hl-price">$1$2</b>')
-    .replace(/(\d+)\s*(月|点|天|分钟|小时|公里|km|m\b|h\b)/g, '<b class="hl-num">$1$2</b>')
-    .replace(/(早\s*\d+\s*点|清晨|傍晚|凌晨|午夜)/g, '<span class="hl-time">$1</span>');
-}
-function formatAllTip(text) {
-  const sections = text.split(/\n\n+/).filter(s => s.trim());
-  return sections.map(s => {
-    s = s.trim();
-    const m = s.match(/^([\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2700}-\u{27BF}\u{FE0F}]+)\s*(.+?)[：:]\s*([\s\S]*)$/u);
-    if (m) {
-      return `<div class="tip-section"><div class="tip-section-head"><span class="tip-emoji">${m[1]}</span><span>${m[2]}</span></div><div class="tip-body">${enhanceText(m[3])}</div></div>`;
-    }
-    return `<div class="tip-section"><div class="tip-body">${enhanceText(s)}</div></div>`;
-  }).join('');
-}
-// (旧 M observer 已移除)
-
-
-
-// P: 智能默认建议游玩时间
-function getDefaultDuration(poi) {
-  const tags = poi.tags || [];
-  const icon = poi.icon || '';
-  if (icon === '✈️') return '— 抵达/离港';
-  if (icon === '🚄') return '— 路过/换乘';
-  if (tags.includes('必看') || tags.includes('地标') || tags.includes('震撼')) return '1-1.5 小时';
-  if (tags.includes('米其林')) return '2-3 小时';
-  if (tags.includes('美食')) return '1-1.5 小时';
-  if (tags.includes('小吃')) return '30 分钟';
-  if (tags.includes('寺庙') || tags.includes('神社')) return '30-45 分钟';
-  if (tags.includes('观景') || tags.includes('夜景')) return '20-30 分钟';
-  if (tags.includes('自然') || tags.includes('竹林')) return '30-60 分钟';
-  if (tags.includes('海滩')) return '1-3 小时';
-  if (tags.includes('野生动物')) return '1-3 小时';
-  if (tags.includes('火山') || tags.includes('地热') || tags.includes('温泉')) return '1-1.5 小时';
-  if (tags.includes('峡谷') || tags.includes('湖泊')) return '1 小时';
-  if (tags.includes('瀑布')) return '20-30 分钟';
-  if (tags.includes('体验') || tags.includes('传统')) return '半天';
-  if (tags.includes('观星')) return '4-6 小时';
-  if (tags.includes('夜潜') || tags.includes('浮潜')) return '2-3 小时';
-  if (tags.includes('徒步') || tags.includes('独家') || tags.includes('冒险')) return '2-4 小时';
-  if (tags.includes('小镇')) return '1 小时';
-  return '约 1 小时';
-}
-// P: 直接 override showDetail（不用 MutationObserver）
-if (typeof showDetail === 'function') {
-  const _P_origShowDetail = showDetail;
-  window.showDetail = async function(p) {
-    await _P_origShowDetail(p);
-    // 确保有 duration cell
-    let cell = document.querySelector('.duration-cell');
-    if (!cell) {
-      const infoRow = document.querySelector('.info-row');
-      if (infoRow) {
-        cell = document.createElement('div');
-        cell.className = 'info-cell duration-cell';
-        cell.title = '建议在此 POI 停留的时间';
-        cell.innerHTML = '<div class="info-label">⏱️ 建议游玩</div><div class="info-value" id="pdDuration">—</div>';
-        infoRow.appendChild(cell);
-      }
-    }
-    const durEl = document.getElementById('pdDuration');
-    if (durEl) durEl.textContent = p.duration || getDefaultDuration(p);
-  };
-  // showDetailById 也要重新指向新版
-  if (typeof showDetailById === 'function') {
-    window.showDetailById = function(id) { const p = POIs.find(x => x.id === id); if (p) window.showDetail(p); };
-  }
-}
-
-
 /* === HERO BACKGROUND (目的地实景底层背景) === */
 (function initHeroBg(){
   try {
     const header = document.querySelector('header');
-    let hero = header && header.querySelector('.hero-bg');
-    if (!header) return;
-    if (!hero) { hero = document.createElement('div'); hero.className = 'hero-bg'; header.insertBefore(hero, header.firstChild); }
-    if (hero.dataset.done) return;
+    const hero = header && header.querySelector('.hero-bg');
+    if (!hero || hero.dataset.done) return;
     hero.dataset.done = '1';
     const queries = [];
     const np = POIs.find(p => /national park/i.test(p.en || '') || /国家公园/.test(p.name || ''));
     if (np) queries.push((np.en || np.search) + ' landscape');
-    (META.subtitle || '').split(/[\u00b7\u2022\u30fb|]/).map(s => s.trim()).filter(s => s && !/livemap|\d{4}/i.test(s)).forEach(s => queries.push(s + ' landscape'));
+    (META.subtitle || '').split(/[·•・|]/).map(s => s.trim()).filter(s => s && !/livemap|\d{4}/i.test(s)).forEach(s => queries.push(s + ' landscape'));
     if (POIs[0]) queries.push((POIs[0].search || POIs[0].en || POIs[0].name) + ' landscape');
     (async () => {
       for (const q of queries) {
@@ -1455,5 +1466,349 @@ window.downloadPoster=function(btn){
 </script>
 <script src="../assets/lm_checkin.js" defer></script>
 <script src="../assets/lm_editor.js" defer></script>
+<!-- LM-CUTE-THEME -->
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=ZCOOL+KuaiLe&display=swap">
+<style id="lm-cute-theme">
+:root { --lm-accent: #c2542e; }
+/* ============================================================
+   LiveMap · 奶油贴纸风主题层（cute theme）
+   由 tools/apply_cute.py 注入到 template.html + maps/*.html 的 </body> 前。
+   只改皮肤（颜色/描边/圆角/阴影/字体/动效），不改布局逻辑。
+   每张图的主色由注入脚本写入 --lm-accent。
+   ============================================================ */
+:root {
+  --ink: #5a4032;            /* 描边 & 正文：可可棕 */
+  --ink-soft: #8a6f5e;
+  --cream: #fff7ea;
+  --paper: #fffdf8;
+  --butter: #ffd86b;
+  --peach: #ffb9a3;
+  --pink: #ff9eb5;
+  --mint: #a6e3c3;
+  --sky: #a9d8f5;
+  --lav: #cfbdf6;
+  --accent: var(--lm-accent, #c2542e);
+  --tint: color-mix(in srgb, var(--accent) 12%, #fff);
+  --tint-2: color-mix(in srgb, var(--accent) 22%, #fff);
+  --line: 2.5px solid var(--ink);
+  --pop: 0 4px 0 var(--ink);
+  --pop-sm: 0 3px 0 var(--ink);
+  --float: 0 7px 0 color-mix(in srgb, var(--ink) 16%, transparent);
+  --round: "Baloo 2", "Yuanti SC", "YouYuan", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --display: "ZCOOL KuaiLe", "Baloo 2", "Yuanti SC", "YouYuan", "PingFang SC", sans-serif;
+}
+
+body {
+  font-family: var(--round);
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 2px 2px, color-mix(in srgb, var(--accent) 20%, transparent) 1.6px, transparent 2px) 0 0 / 24px 24px,
+    color-mix(in srgb, var(--accent) 7%, var(--cream));
+  background-attachment: fixed;
+}
+button, input, textarea { font-family: inherit; }
+.app { padding-top: 46px; }   /* 给顶部悬浮的「首页 / 打卡进度」让位，不再压住头图 */
+::selection { background: var(--butter); color: var(--ink); }
+
+/* ---------- 头图：一张大贴纸 ---------- */
+header {
+  background: var(--paper);
+  border: var(--line); border-radius: 28px;
+  box-shadow: var(--float);
+  padding-top: 26px; padding-bottom: 22px;
+}
+header::after {            /* 内圈缝线 */
+  content: ""; position: absolute; inset: 7px; border-radius: 20px; z-index: 1;
+  border: 2px dashed color-mix(in srgb, var(--accent) 38%, transparent); pointer-events: none;
+}
+header::before { opacity: 0.16; font-size: 150px; right: 8px; top: -18px; animation: lm-bob 5s ease-in-out infinite; }
+header.has-hero .hero-bg::after {
+  background: linear-gradient(180deg, rgba(255,253,248,0.80) 0%, rgba(255,253,248,0.62) 50%, rgba(255,253,248,0.84) 100%);
+}
+.eyebrow {
+  display: inline-block; position: relative; z-index: 2;
+  background: var(--butter); color: var(--ink); opacity: 1;
+  border: 2px solid var(--ink); border-radius: 999px; box-shadow: 0 2px 0 var(--ink);
+  padding: 3px 14px; font-weight: 800; letter-spacing: 3px; margin-bottom: 10px;
+  transform: rotate(-1.5deg);
+}
+header h1 {
+  position: relative; z-index: 2;
+  font-family: var(--display); font-weight: 400; letter-spacing: 2px;
+  background: none; -webkit-text-fill-color: var(--ink); color: var(--ink);
+  text-shadow: 2px 2px 0 #fff, 4px 4px 0 color-mix(in srgb, var(--accent) 30%, transparent);
+}
+header .sub { position: relative; z-index: 2; color: var(--ink-soft); opacity: 1; font-weight: 600; }
+
+/* ---------- Day 标签：可按的糖豆 ---------- */
+.day-tabs { gap: 10px; padding-bottom: 6px; }
+.tab {
+  background: var(--paper); border: var(--line); border-radius: 999px;
+  box-shadow: var(--pop-sm); font-weight: 800; backdrop-filter: none;
+  transition: transform 0.18s cubic-bezier(.34,1.56,.64,1), box-shadow 0.18s ease, background 0.18s ease;
+}
+.tab .dot { width: 10px; height: 10px; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--ink); margin: 0 2px; }
+.tab:hover { background: #fff; transform: translateY(-2px) rotate(-1.5deg); box-shadow: 0 5px 0 var(--ink); }
+.tab:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.tab.active, .tab.all.active {
+  background: var(--accent); color: #fff !important; border-color: var(--ink);
+  box-shadow: 0 1px 0 var(--ink); transform: translateY(2px);
+}
+.tab.all { background: var(--butter); color: var(--ink); border-color: var(--ink); }
+.tab.all.active { background: var(--ink); }
+.tab.active .dot { background: #fff; }
+
+/* ---------- 地图卡 ---------- */
+.map-wrap {
+  background: var(--paper); border: var(--line); border-radius: 28px; box-shadow: var(--float);
+}
+#map { border-radius: 18px; border: 2px solid var(--ink); background: #f6efe2; box-shadow: none; }
+.leaflet-tile-pane { filter: saturate(0.82) sepia(0.14) brightness(1.04) contrast(0.96); }
+.map-wrap.topo .leaflet-tile-pane { filter: sepia(0.15) saturate(1.05) contrast(0.95); }
+.map-wrap.satellite .leaflet-tile-pane { filter: none; }
+.leaflet-container { font-family: var(--round); }
+
+.style-switcher {
+  background: var(--paper); border: 2px solid var(--ink); border-radius: 999px;
+  box-shadow: var(--pop-sm); padding: 3px; backdrop-filter: none;
+}
+.style-btn { border-radius: 999px; font-weight: 800; color: var(--ink); }
+.style-btn:hover { background: var(--tint-2); }
+.style-btn.active { background: var(--accent); color: #fff; }
+
+.leaflet-bar { border: 2px solid var(--ink) !important; border-radius: 14px !important; box-shadow: var(--pop-sm) !important; overflow: hidden; }
+.leaflet-control-zoom a { background: var(--paper) !important; color: var(--ink) !important; border-color: var(--ink) !important; font-weight: 800; }
+.leaflet-control-zoom a:hover { background: var(--butter) !important; }
+.leaflet-control-attribution { background: rgba(255,253,248,0.9) !important; color: var(--ink-soft) !important; border-radius: 10px 0 0 0; }
+.leaflet-control-attribution a { color: var(--ink) !important; }
+
+/* 图钉：白边 + 棕描边 + 落地小影子 */
+.poi-pin {
+  border: 2.5px solid #fff;
+  box-shadow: 0 0 0 2px var(--ink), 0 5px 0 1px rgba(90,64,50,0.28);
+  transition: transform 0.22s cubic-bezier(.34,1.56,.64,1);
+}
+.poi-pin:hover { transform: scale(1.22) rotate(-6deg); filter: none; }
+.poi-pin.active { transform: scale(1.36); filter: none; box-shadow: 0 0 0 2px var(--ink), 0 0 0 6px var(--butter), 0 0 0 8px var(--ink); }
+.poi-num { background: var(--butter); color: var(--ink); border: 1.5px solid var(--ink); }
+.poi-label-overlay { background: var(--paper); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 10px; box-shadow: 0 2px 0 var(--ink); }
+
+/* 景点名标签（尺寸与原版一致，保证防重叠逻辑不受影响） */
+.leaflet-tooltip.poi-tip {
+  background: var(--paper); border: 1.5px solid var(--ink); border-radius: 11px;
+  box-shadow: 0 2px 0 var(--ink); padding: 3px 8px; color: var(--ink);
+}
+.poi-tip-name { color: var(--ink); font-weight: 800; }
+.poi-tip-feat { color: var(--ink-soft); }
+/* 车程胶囊：奶黄小标签 */
+.seg-label {
+  background: var(--butter); color: var(--ink); font-weight: 800;
+  border: 1.5px solid var(--ink); padding: 0 7px; box-shadow: 0 2px 0 rgba(90,64,50,0.55);
+}
+/* 总览日签 */
+.day-flag { background: var(--paper); border-color: var(--ink); box-shadow: var(--pop-sm); backdrop-filter: none;
+  transition: transform 0.2s cubic-bezier(.34,1.56,.64,1), box-shadow 0.2s ease; }
+.day-flag:hover { transform: scale(1.07) rotate(-2deg); box-shadow: 0 5px 0 var(--ink); }
+.day-flag-num { box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.75); }
+.day-flag-text { color: var(--ink); font-weight: 800; }
+.map-gesture-hint { background: var(--ink); border-radius: 999px; }
+@media (max-width: 768px) {
+  .leaflet-tooltip.poi-tip { padding: 2px 6px; }
+  .seg-label { padding: 0 5px; }
+}
+
+/* 图例：一排小糖片 */
+.legend { background: transparent; backdrop-filter: none; padding: 12px 4px 2px; gap: 8px; }
+.legend-item { background: var(--tint); border: 1.5px solid var(--ink); border-radius: 999px; padding: 3px 10px 3px 4px; color: var(--ink); font-weight: 700; }
+.legend-dot { width: 18px; height: 18px; font-size: 10px; box-shadow: 0 0 0 1.5px var(--ink); }
+
+/* ---------- 右侧信息面板 ---------- */
+.info-panel {
+  background: var(--paper); border: var(--line); border-radius: 28px; box-shadow: var(--float);
+  scrollbar-width: thin; scrollbar-color: var(--tint-2) transparent;
+}
+.info-panel::-webkit-scrollbar { width: 8px; }
+.info-panel::-webkit-scrollbar-thumb { background: var(--tint-2); border-radius: 8px; border: 2px solid var(--paper); }
+.day-header { border-bottom: 2px dashed color-mix(in srgb, var(--ink) 25%, transparent); }
+.day-badge { border-radius: 999px; border: 2px solid var(--ink); box-shadow: 0 2px 0 var(--ink); padding: 3px 12px; font-weight: 800; }
+.day-title { font-family: var(--display); font-weight: 400; font-size: 22px; color: var(--ink); letter-spacing: 1px; }
+.day-where { color: var(--ink-soft); font-weight: 600; }
+
+.day-route-list li {
+  background: #fff; border: 2px solid var(--ink); border-left: 2px solid var(--ink);
+  border-radius: 16px; box-shadow: 0 3px 0 color-mix(in srgb, var(--ink) 20%, transparent);
+  transition: transform 0.18s cubic-bezier(.34,1.56,.64,1), box-shadow 0.18s ease, background 0.18s ease;
+}
+.day-route-list li:hover { background: var(--tint); border-left-color: var(--ink); transform: translateY(-2px) rotate(-0.4deg); box-shadow: 0 5px 0 var(--ink); }
+.day-route-list li:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--ink); }
+.route-num { width: 24px; height: 24px; background: var(--butter); color: var(--ink); border: 1.5px solid var(--ink); font-weight: 800; }
+.route-name { color: var(--ink); font-weight: 800; }
+.route-time { color: var(--ink-soft); }
+.day-route-distance { opacity: 1; color: var(--ink-soft); font-weight: 600; }
+.day-route-distance::before { content: "🐾"; opacity: 0.75; font-size: 10px; }
+
+.day-tips { background: var(--tint); border: 2px dashed color-mix(in srgb, var(--accent) 45%, transparent); border-left: 2px dashed color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 16px; color: var(--ink); }
+.tip-section { border-bottom: 2px dotted color-mix(in srgb, var(--ink) 22%, transparent); }
+.tip-section-head { font-family: var(--display); font-weight: 400; font-size: 18px; color: var(--ink); }
+.tip-section-head .tip-emoji { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; font-size: 18px;
+  background: #fff; border: 2px solid var(--ink); border-radius: 12px; box-shadow: 0 2px 0 var(--ink); transform: rotate(-4deg); }
+.tip-body { color: var(--ink); padding-left: 4px; }
+.hl-day { background: var(--accent) !important; border: 1.5px solid var(--ink); border-radius: 999px !important; padding: 0 8px !important; }
+.hl-quote { background: linear-gradient(180deg, transparent 52%, var(--butter) 52%); border-radius: 3px; }
+.hl-price { background: linear-gradient(180deg, transparent 52%, var(--peach) 52%); color: #b5482a; border-radius: 3px; }
+.hl-time { background: linear-gradient(180deg, transparent 52%, var(--sky) 52%); color: #2d5f8a; border-radius: 3px; }
+.hl-num { color: var(--accent); font-weight: 800; }
+
+.stats-bar { background: transparent; border: none; padding: 0; gap: 8px; justify-content: stretch; }
+.stat { flex: 1; background: #fff; border: 2px solid var(--ink); border-radius: 16px; padding: 10px 4px; box-shadow: 0 3px 0 var(--ink); }
+.stat:nth-child(4n+1) { background: #fff3c9; } .stat:nth-child(4n+2) { background: #ffe3da; }
+.stat:nth-child(4n+3) { background: #dcf5e7; } .stat:nth-child(4n+4) { background: #dceffb; }
+.stat-num { color: var(--ink); font-family: var(--round); }
+.stat-label { color: var(--ink-soft); }
+
+.hotel-card, .pretrip-card, .planb-card {
+  border: 2px solid var(--ink); border-left: 2px solid var(--ink); border-radius: 18px;
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--ink) 20%, transparent);
+}
+.hotel-card { background: #fff8dc; }
+.pretrip-card { background: #e4f3fc; }
+.planb-card { background: #ebe4fb; color: var(--ink); }
+.hotel-card-title { color: var(--ink); font-size: 12px; font-weight: 800; }
+.pretrip-title { color: var(--ink); font-size: 12px; font-weight: 800; }
+.hotel-name-cn { color: var(--ink); font-weight: 800; }
+.hotel-btn { border: 1.5px solid var(--ink); border-radius: 999px; font-weight: 800; background: #fff; box-shadow: 0 2px 0 var(--ink); }
+.hotel-btn:hover { transform: translateY(-1px); }
+.hotel-btn.gmaps { background: var(--sky); color: var(--ink); } .hotel-btn.gmaps:hover { background: #bfe3f9; }
+.hotel-btn.booking { background: var(--lav); color: var(--ink); } .hotel-btn.booking:hover { background: #ddd0fa; }
+.hotel-btn.official { background: var(--butter); color: var(--ink); } .hotel-btn.official:hover { background: #ffe38f; }
+.hotel-empty { background: var(--tint); border: 2px dashed color-mix(in srgb, var(--ink) 30%, transparent); border-radius: 14px; font-style: normal; }
+
+/* 大按钮：一按会陷下去 */
+.gpx-export, .open-gmaps-btn, .lm-checkbtn {
+  border: var(--line) !important; border-radius: 18px !important; box-shadow: var(--pop);
+  color: var(--ink) !important; font-weight: 800; font-size: 14px; padding: 12px;
+  transition: transform 0.16s cubic-bezier(.34,1.56,.64,1), box-shadow 0.16s ease;
+}
+.gpx-export { background: var(--mint); }
+.open-gmaps-btn { background: var(--sky); }
+.lm-checkbtn { background: #fff !important; }
+.lm-checkbtn.done { background: var(--mint) !important; }
+.gpx-export:hover, .open-gmaps-btn:hover, .lm-checkbtn:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--ink); }
+.gpx-export:active, .open-gmaps-btn:active, .lm-checkbtn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+
+/* ---------- POI 详情 ---------- */
+.poi-detail .back-btn, .nav-arrow {
+  background: #fff; color: var(--ink); border: 2px solid var(--ink); border-radius: 999px; box-shadow: 0 2px 0 var(--ink); font-weight: 800;
+}
+.nav-arrow { border-radius: 50%; width: 30px; height: 30px; }
+.poi-detail .back-btn:hover, .nav-arrow:hover { background: var(--butter); }
+.nav-counter { color: var(--ink-soft); font-weight: 800; }
+.poi-hero { border: var(--line); border-radius: 20px; box-shadow: 0 4px 0 color-mix(in srgb, var(--ink) 22%, transparent); background: var(--tint-2); }
+.poi-hero.grid-mode { gap: 3px; background: var(--ink); }
+.poi-hero-cell { border-radius: 0; background: var(--tint); }
+.poi-detail h3 { font-family: var(--display); font-weight: 400; font-size: 23px; color: var(--ink); letter-spacing: 1px; }
+.poi-detail .en { color: var(--ink-soft); }
+.meta-chip { background: #fff; border: 1.5px solid var(--ink); border-radius: 999px; color: var(--ink); font-weight: 700; }
+.meta-chip.day { background: var(--butter); color: var(--ink); border-color: var(--ink); }
+.meta-chip.time { background: #dcf5e7; color: var(--ink); border-color: var(--ink); }
+.tag-chip { border-radius: 999px; border: 1.5px solid var(--ink); padding: 2px 10px; font-weight: 800; }
+.info-cell { background: #fff; border: 2px solid var(--ink); border-radius: 14px; }
+.info-row > .info-cell:nth-child(1) { background: #fff3c9; }
+.info-row > .info-cell:nth-child(2) { background: #dceffb; }
+.info-row > .info-cell:nth-child(3) { background: #dcf5e7; }
+.info-label { color: var(--ink-soft); }
+.info-value { color: var(--ink); font-weight: 800; }
+.guide-links a { border: 2px solid var(--ink); border-radius: 14px; box-shadow: 0 3px 0 var(--ink); font-weight: 800; color: var(--ink) !important;
+  transition: transform 0.16s cubic-bezier(.34,1.56,.64,1), box-shadow 0.16s ease; }
+.guide-links a:hover { transform: translateY(-2px); box-shadow: 0 5px 0 var(--ink); }
+.guide-links a:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.guide-links a.g-xhs { background: #ffd9d2; } .guide-links a.g-ggl { background: #dceffb; } .guide-links a.g-baidu { background: #e6defb; }
+.poi-detail .desc { background: var(--tint); border: 2px dashed color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 16px; color: var(--ink); }
+.detail-section { background: #fff; border: 2px solid var(--ink); border-radius: 18px; box-shadow: 0 3px 0 color-mix(in srgb, var(--ink) 18%, transparent); }
+.detail-section.avoid-section { background: #ffe9e4; border-left: 2px solid var(--ink); }
+.detail-section-title { font-size: 12.5px; font-weight: 800; color: var(--ink) !important; }
+.detail-section li { color: var(--ink); border-left: 3px solid var(--tint-2); border-radius: 2px; }
+.spot-card { background: var(--tint); border: 1.5px solid color-mix(in srgb, var(--ink) 35%, transparent); border-left: 1.5px solid color-mix(in srgb, var(--ink) 35%, transparent); border-radius: 12px; }
+.spot-card:hover { background: #fff; transform: translateY(-1px); }
+.spot-more { background: var(--butter); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 999px; font-weight: 800; }
+.spot-more:hover { background: #ffe38f; }
+.food-link { border-left: none; border-radius: 12px; color: var(--ink); }
+.food-link:hover { background: var(--tint); border-left: none; }
+
+footer { color: var(--ink-soft); font-weight: 700; }
+footer::before { content: "🐾 · 🐾 · 🐾"; display: block; opacity: 0.45; letter-spacing: 6px; margin-bottom: 8px; font-size: 12px; }
+
+/* ---------- 悬浮件：返回 / 打卡进度 / 我的点 / 海报 ---------- */
+#livemapBackBtn {
+  background: var(--paper) !important; color: var(--ink) !important; border: 2px solid var(--ink) !important;
+  box-shadow: var(--pop-sm) !important; backdrop-filter: none !important; font-weight: 800 !important;
+}
+.lm-progress { background: var(--paper) !important; color: var(--ink) !important; border: 2px solid var(--ink); box-shadow: var(--pop-sm) !important; backdrop-filter: none !important; }
+.lm-progress .bar { height: 10px !important; border-radius: 999px !important; background: #fff !important; border: 1.5px solid var(--ink); }
+.lm-progress .bar i { background: repeating-linear-gradient(45deg, var(--mint) 0 6px, #c6efd9 6px 12px) !important; }
+#posterFab, .lm-addbtn {
+  border: var(--line) !important; border-radius: 999px !important; box-shadow: var(--pop) !important;
+  color: var(--ink) !important; font-weight: 800 !important;
+  transition: transform 0.18s cubic-bezier(.34,1.56,.64,1), box-shadow 0.18s ease !important;
+}
+#posterFab { background: var(--butter) !important; }
+.lm-addbtn { background: var(--lav) !important; }
+.lm-addbtn.active { background: var(--peach) !important; }
+#posterFab:hover, .lm-addbtn:hover { transform: translateY(-3px) rotate(-2deg) !important; box-shadow: 0 7px 0 var(--ink) !important; }
+#posterFab:active, .lm-addbtn:active { transform: translateY(3px) !important; box-shadow: 0 1px 0 var(--ink) !important; }
+.poi-pin.lm-visited::after { background: var(--mint) !important; color: var(--ink) !important; border: 1.5px solid var(--ink) !important; box-shadow: none !important; }
+.lm-card { border: var(--line); border-radius: 24px !important; box-shadow: 0 7px 0 var(--ink) !important; background: var(--paper) !important; }
+.lm-card h4 { color: var(--ink) !important; font-family: var(--display); font-weight: 400; font-size: 20px !important; }
+.lm-card input, .lm-card textarea { border: 2px solid var(--ink) !important; border-radius: 12px !important; background: #fff; color: var(--ink); }
+.lm-card button { border: 2px solid var(--ink) !important; border-radius: 12px !important; box-shadow: 0 2px 0 var(--ink); }
+.lm-hint { background: var(--ink) !important; border-radius: 999px !important; }
+.pm-btn { border: var(--line) !important; border-radius: 999px !important; box-shadow: var(--pop) !important; }
+.pm-dl { background: var(--butter) !important; color: var(--ink) !important; }
+.pm-close { background: var(--paper) !important; color: var(--ink) !important; }
+.pm-stagewrap { border: 3px solid #fff; border-radius: 22px !important; }
+
+/* ---------- 小动效 ---------- */
+@keyframes lm-bob { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-7px) rotate(4deg); } }
+@keyframes lm-pop { 0% { transform: scale(0.6); opacity: 0; } 70% { transform: scale(1.06); } 100% { transform: scale(1); opacity: 1; } }
+#dayOverview > *, .poi-detail.show > * { animation: lm-pop 0.34s cubic-bezier(.34,1.56,.64,1) both; }
+#dayOverview > *:nth-child(2), .poi-detail.show > *:nth-child(2) { animation-delay: 0.04s; }
+#dayOverview > *:nth-child(3), .poi-detail.show > *:nth-child(3) { animation-delay: 0.08s; }
+#dayOverview > *:nth-child(n+4), .poi-detail.show > *:nth-child(n+4) { animation-delay: 0.12s; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+@media (max-width: 768px) {
+  header, .map-wrap, .info-panel { border-radius: 22px; }
+  header::after { inset: 5px; border-radius: 16px; }
+  #map { border-radius: 14px; }
+  .app { padding-top: 48px; }
+  .day-tabs { padding: 2px 2px 8px; }
+  .day-title { font-size: 19px; }
+  .poi-detail h3 { font-size: 20px; }
+  .stat { padding: 8px 2px; border-radius: 13px; }
+  .legend { padding: 10px 0 0; }
+}
+
+/* ---------- 复核后补丁 ---------- */
+/* 标签文字统一可可棕（保证对比度），小圆点仍保留每天的专属色 */
+.tab { -webkit-text-fill-color: var(--ink); }
+.tab.active, .tab.all.active { -webkit-text-fill-color: #fff; }
+/* 单日视图里的「返回全部 N 天行程」（原为内联样式） */
+#dayOverview .back-btn {
+  background: #fff !important; color: var(--ink) !important; border: 2px solid var(--ink) !important;
+  border-radius: 999px !important; box-shadow: 0 2px 0 var(--ink); font-weight: 800 !important; padding: 6px 14px !important;
+}
+#dayOverview .back-btn:hover { background: var(--butter) !important; }
+/* 手机端：首页按钮靠左、打卡进度靠右，互不遮挡 */
+@media (max-width: 768px) {
+  #livemapBackBtn { top: 8px !important; left: 8px !important; padding: 5px 11px !important; font-size: 12px !important; }
+  .lm-progress { top: 8px !important; left: auto !important; right: 8px !important; transform: none !important;
+    padding: 5px 11px !important; font-size: 12px !important; white-space: nowrap; }
+  .lm-progress .bar { width: 64px !important; }
+}
+/* Day 徽章：白字 + 棕描边，在任何当天专属色上都读得清 */
+.day-badge { color: #fff !important; -webkit-text-stroke: 2.5px var(--ink); paint-order: stroke fill; font-size: 12px; letter-spacing: 1.5px; }
+</style>
+<!-- /LM-CUTE-THEME -->
 </body>
 </html>
